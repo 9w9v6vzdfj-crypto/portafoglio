@@ -37,8 +37,12 @@ h4{font-size:16px;margin:16px 0 6px}
 .tools svg{width:20px;height:20px;flex:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hint{font-size:14px;color:var(--mut);margin:0 0 8px;min-height:21px}
-.sheetwrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
-#cv{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.sheetwrap{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+#cv{display:block;width:100%;height:auto;aspect-ratio:4/5;touch-action:none;user-select:none;-webkit-user-select:none}
+.zoomc{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoomc button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:700 22px "Archivo",sans-serif;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0003;display:flex;align-items:center;justify-content:center}
+.zoomc button:active{background:var(--bg)}
+.zoomc button svg{width:20px;height:20px}
 .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:15px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 .opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
@@ -112,7 +116,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
         <button data-mode="tube" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
       </div>
       <p class="hint" id="hint"></p>
-      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg></div>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
       <div class="opts">
         <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
         <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
@@ -120,7 +124,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
         <button class="btn" id="ex">Esempio</button>
         <button class="btn" id="clr">Svuota</button>
       </div>
-      <p class="small">Parte già con un esempio: un corridoio con una luce comandata da due punti (deviatori) e tre scatole con prese. Il lavoro si salva su questo dispositivo.</p>
+      <p class="small">Pizzica con due dita (o rotellina del mouse) per <b>zoomare</b>, trascina il foglio vuoto per spostarti: c'è spazio per l'impianto di tutta la casa. Parte già con un esempio e il lavoro si salva su questo dispositivo.</p>
     </div>
     <div id="rep" aria-live="polite"></div>
   </div>
@@ -141,6 +145,10 @@ const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
 const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.'};
 let S,hist=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
+/* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
+const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
+let view={x:0,y:0,w:800,h:1000};
+const pointers=new Map();let pan=null,pinch=null,svT=0;
 
 function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
@@ -260,7 +268,7 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
   return out.join('')||'<p class="okmsg">Qui per ora non arriva nessun filo.</p>'}
 
 /* ---------- disegno ---------- */
-function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="800" height="1000" fill="url(#g)"/>`;
+function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
   S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
     h+=`<g data-t="${t.id}"><line ${L} stroke="transparent" stroke-width="30"/><line ${L} class="tb${on?' on':''}"/><line ${L} class="tb2"/>`;
     if(f.n){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;h+=`<circle cx="${mx}" cy="${my}" r="19" class="bd${f.ok?'':' bad'}"/><text x="${mx}" y="${my+7}" class="bt">${f.n}</text>`}h+='</g>'});
@@ -273,7 +281,7 @@ function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="
       g=`<rect x="${-w/2}" y="-24" width="${w}" height="48" rx="7" class="nf"/>${m}`}
     const hr=n.t==='F'?n.mod*14+22:48;
     h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text></g>`});
-  if(!S.nodes.length)h+=`<text x="400" y="480" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
+  if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
   $('#cv').innerHTML=h;report();if(!noPanel)panel();save()}
 
 function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
@@ -321,20 +329,53 @@ function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
 const sv=$('#cv');
 function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
 const sn=v=>Math.round(v/20)*20,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MX=WORLD.w-40,MY=WORLD.h-40;
+/* --- vista: zoom e spostamento dentro il foglio grande --- */
+function applyView(){view.w=cl(view.w,MINW,WORLD.w);view.h=view.w*VR;const mg=160;
+  view.x=view.w>=WORLD.w?(WORLD.w-view.w)/2:cl(view.x,-mg,WORLD.w-view.w+mg);
+  view.y=view.h>=WORLD.h?(WORLD.h-view.h)/2:cl(view.y,-mg,WORLD.h-view.h+mg);
+  sv.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+  if(S){S.view={x:view.x,y:view.y,w:view.w,h:view.h};clearTimeout(svT);svT=setTimeout(save,350)}}
+function zoomAt(sx,sy,f){const r=sv.getBoundingClientRect();if(!r.width)return;
+  const wx=view.x+(sx-r.left)/r.width*view.w,wy=view.y+(sy-r.top)/r.height*view.h;
+  view.w=cl(view.w*f,MINW,WORLD.w);view.h=view.w*VR;
+  view.x=wx-(sx-r.left)/r.width*view.w;view.y=wy-(sy-r.top)/r.height*view.h;applyView()}
+function panScreen(dx,dy){const r=sv.getBoundingClientRect();if(!r.width)return;
+  view.x-=dx*view.w/r.width;view.y-=dy*view.h/r.height;applyView()}
+function fitView(){const ns=S.nodes;if(!ns.length){view={x:0,y:0,w:800,h:800*VR};return applyView()}
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;ns.forEach(n=>{a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x);d=Math.max(d,n.y)});
+  const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/VR),MINW,WORLD.w),hh=w*VR;
+  view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
 function setMode(m){mode=m;pend=null;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]}
-sv.addEventListener('pointerdown',e=>{const p=pt(e),gn=e.target.closest('[data-n]'),gt=e.target.closest('[data-t]');hi=null;
+sv.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){drag=null;pan=null;const q=[...pointers.values()];
+    pinch={d:Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx:(q[0].x+q[1].x)/2,cy:(q[0].y+q[1].y)/2};return}
+  if(pinch)return;
+  const p=pt(e),gn=e.target.closest('[data-n]'),gt=e.target.closest('[data-t]');hi=null;
   if(mode==='tube'){if(!gn){toast('Tocca una scatola');return}const id=gn.dataset.n;
     if(!pend){pend=id;draw(true);toast('Ora tocca la seconda');return}
     if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
     pend=null;draw(true);return}
   if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
-    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,760),y:cl(sn(p.y),40,960),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
+    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
   if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false};sv.setPointerCapture(e.pointerId)}
-  else if(gt){sel={t:gt.dataset.t};draw()}else if(sel){sel=null;draw()}});
-sv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
-  if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,760),ny=cl(sn(p.y-drag.dy),40,960);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true)}});
-const end=()=>{if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()};
-sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',()=>{drag=null});
+  else if(gt){sel={t:gt.dataset.t};draw()}
+  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};sv.setPointerCapture(e.pointerId)}});
+sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
+    if(d>0&&pinch.d>0)zoomAt(cx,cy,pinch.d/d);panScreen(cx-pinch.cx,cy-pinch.cy);pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
+  if(pan){if(!pan.moved&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<8)return;pan.moved=true;panScreen(e.clientX-pan.lx,e.clientY-pan.ly);pan.lx=e.clientX;pan.ly=e.clientY;return}
+  if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
+  if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true)}});
+function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
+  if(pan){if(!pan.moved&&sel){sel=null;draw()}pan=null;return}
+  if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
+sv.addEventListener('pointerup',ptrEnd);
+sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null});
+sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:1/1.12)},{passive:false});
+$('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
+$('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
+$('#zfit').addEventListener('click',fitView);
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
 const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
@@ -359,7 +400,7 @@ $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw()
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
   snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
 function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
-S=load();sync();setMode('sel');draw();
+S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
 }
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
