@@ -62,6 +62,12 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 .nn{font:700 21px "Archivo",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px;pointer-events:none}
 .halo{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:6 5}
 .pend .halo{stroke-dasharray:none}
+/* stanze */
+.rm-r{fill:light-dark(#eff3f9,#19212b);stroke:var(--mut);stroke-width:2;stroke-dasharray:8 5}
+.rm-r.sel{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:none}
+.rm-l{font:700 18px "Archivo",sans-serif;fill:var(--mut);pointer-events:none}
+.rm-s{font:600 14px "Archivo",sans-serif;fill:var(--mut);pointer-events:none;opacity:.85}
+.rm-draft{fill:var(--acc2);stroke:var(--acc);stroke-width:2.5;stroke-dasharray:7 4}
 /* report */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .msgs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -95,6 +101,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
 .addrow button{min-height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--acc);background:var(--acc2);color:var(--ink);font:600 14px "Archivo",sans-serif;cursor:pointer}
 .mods{font-size:14px;color:var(--mut)}.bad{color:var(--bad)}
 .del{margin-top:14px;min-height:44px;width:100%;border-radius:10px;border:1px solid var(--bad);background:transparent;color:var(--bad);font:600 15px "Archivo",sans-serif;cursor:pointer}
+.rlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.rli{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;background:var(--paper);color:var(--ink);width:100%;font:inherit}
+.rli .rn{font-weight:700;flex:1}.rli .rt{font-size:13px;color:var(--mut);white-space:nowrap}
+.genbtn{min-height:50px;width:100%;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:700 16px "Archivo",sans-serif;cursor:pointer;margin:12px 0 2px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;margin:0}
+.rnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rnum label{color:var(--mut);font-size:13px}.rnum input{min-height:40px}
 #toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -114,17 +128,19 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
         <button data-mode="D" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Derivazione</button>
         <button data-mode="L" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Punto luce</button>
         <button data-mode="tube" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
+        <button data-mode="room" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
       </div>
       <p class="hint" id="hint"></p>
       <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
       <div class="opts">
         <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
         <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
+        <button class="btn" id="rooms">🏠 Stanze</button>
         <button class="btn" id="undo">Annulla</button>
         <button class="btn" id="ex">Esempio</button>
         <button class="btn" id="clr">Svuota</button>
       </div>
-      <p class="small">Pizzica con due dita (o rotellina del mouse) per <b>zoomare</b>, trascina il foglio vuoto per spostarti: c'è spazio per l'impianto di tutta la casa. Parte già con un esempio e il lavoro si salva su questo dispositivo.</p>
+      <p class="small">Pizzica con due dita (o rotellina del mouse) per <b>zoomare</b>, trascina il foglio vuoto per spostarti: c'è spazio per l'impianto di tutta la casa. Con <b>🏠 Stanze</b> imposti i locali e le esigenze del cliente e l'app ti propone la predisposizione e lo schema. Parte già con un esempio e il lavoro si salva su questo dispositivo.</p>
     </div>
     <div id="rep" aria-live="polite"></div>
   </div>
@@ -143,12 +159,31 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.'};
+const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi toccala per scegliere tipo, livello ed esigenze.'};
+/* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
+const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
+/* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
+const ROOMT={
+  ingresso:{n:'Ingresso',p:[1,2,2],l:[1,1,1],c:[1,1,2],dl:[]},
+  soggiorno:{n:'Soggiorno',p:[3,5,7],l:[1,2,2],c:[1,2,3],dl:['clima']},
+  cucina:{n:'Cucina',p:[3,4,6],l:[1,1,2],c:[1,2,2],dl:['forno','induz','lavast']},
+  camera:{n:'Camera',p:[3,4,5],l:[1,1,2],c:[1,2,2],dl:['clima']},
+  cameretta:{n:'Cameretta',p:[2,3,4],l:[1,1,1],c:[1,1,2],dl:[]},
+  bagno:{n:'Bagno',p:[1,2,2],l:[1,2,2],c:[1,2,2],dl:['lavatr','boiler']},
+  corridoio:{n:'Corridoio',p:[1,1,2],l:[1,1,2],c:[1,2,2],dl:[]},
+  studio:{n:'Studio',p:[2,4,5],l:[1,1,1],c:[1,1,2],dl:[]},
+  lavanderia:{n:'Lavanderia',p:[1,2,2],l:[1,1,1],c:[1,1,1],dl:['lavatr']},
+  garage:{n:'Garage / Cantina',p:[1,2,2],l:[1,1,1],c:[1,1,1],dl:[]},
+  esterno:{n:'Esterno / Balcone',p:[1,1,2],l:[1,1,1],c:[1,1,1],dl:[]},
+  altro:{n:'Altra stanza',p:[2,2,3],l:[1,1,1],c:[1,1,1],dl:[]}
+};
+const LVN={1:'Livello 1 · base',2:'Livello 2 · standard',3:'Livello 3 · domotico'};
+const dotOf=(type,lv)=>{const t=ROOMT[type]||ROOMT.altro,i=cl((lv||2)-1,0,2);return{p:t.p[i],l:t.l[i],c:t.c[i]}};
 let S,hist=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
 const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
-const pointers=new Map();let pan=null,pinch=null,svT=0;
+const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null;
 
 function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
@@ -157,8 +192,8 @@ function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   a('s2','F',640,560,'S2',{mod:4,dev:[{id:'a3',k:'p10'},{id:'a4',k:'sch'}]});
   a('s3','F',400,820,'S3',{dev:[{id:'a5',k:'cmd',l:'l1'},{id:'a6',k:'p16'}]});
   [['q','d1',25],['d1','l1',20],['d1','s1',20],['d1','s2',20],['d1','s3',20]].forEach(([x,y,d],i)=>s.tubes.push({id:'t'+i,a:x,b:y,d}));
-  return s}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes))return j}catch(e){}return example()}
+  s.rooms=[];return s}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes)){if(!Array.isArray(j.rooms))j.rooms=[];return j}}catch(e){}return example()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}
 const N=id=>S.nodes.find(n=>n.id===id);
@@ -269,6 +304,8 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
 
 /* ---------- disegno ---------- */
 function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
+  S.rooms.forEach(r=>{const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}"/><text x="${r.x+14}" y="${r.y+28}" class="rm-l">${esc(r.name)}</text><text x="${r.x+14}" y="${r.y+48}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
+  if(roomDraft){const x=Math.min(roomDraft.x0,roomDraft.x),y=Math.min(roomDraft.y0,roomDraft.y),w=Math.abs(roomDraft.x-roomDraft.x0),hh=Math.abs(roomDraft.y-roomDraft.y0);h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" class="rm-draft"/>`}
   S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
     h+=`<g data-t="${t.id}"><line ${L} stroke="transparent" stroke-width="30"/><line ${L} class="tb${on?' on':''}"/><line ${L} class="tb2"/>`;
     if(f.n){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;h+=`<circle cx="${mx}" cy="${my}" r="19" class="bd${f.ok?'':' bad'}"/><text x="${mx}" y="${my+7}" class="bt">${f.n}</text>`}h+='</g>'});
@@ -287,6 +324,11 @@ function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="
 function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
   const any=r.err.length+r.warn.length+r.info.length;
   h+=`<div class="card"><h2 style="margin-top:0">Controlli</h2>${any?`<ul class="msgs">${li(r.err,'e')}${li(r.warn,'wn')}${li(r.info,'i')}</ul>`:'<p class="okmsg">Nessun problema trovato nello schema.</p>'}</div>`;
+  if(S.rooms.length){const tot={p:0,l:0,c:0,sc:0,ded:0};
+    const rows=S.rooms.map(rm=>{const q=predispo(rm);tot.p+=q.p;tot.l+=q.l;tot.c+=q.c;tot.sc+=q.der+q.frutti;tot.ded+=q.loads.length;
+      const ld=q.loads.length?`<br>Linee dedicate: ${q.loads.map(k=>esc(LOADS[k]||k)).join(', ')}`:'';
+      return`<div class="bx"><h4 class="bxh">${esc(rm.name)} <span>${esc(ROOMT[rm.type]?.n||'')} · ${esc(LVN[rm.level])}</span></h4><p>${q.p} prese · ${q.l} punti luce · ${q.c} comandi<br>Scatole: 1 derivazione + ${q.frutti} frutti · dorsale dal quadro Ø25, diramazioni Ø20${ld}</p></div>`}).join('');
+    h+=`<div class="card"><h2 style="margin-top:0">Predisposizione per stanza</h2>${rows}<p style="margin:8px 0 0"><b>Totale casa:</b> ${tot.p} prese, ${tot.l} punti luce, ${tot.c} comandi, ${tot.sc} scatole, ${tot.ded} linee dedicate.</p><p class="small">Dotazione orientativa secondo i livelli CEI 64‑8: regola i numeri stanza per stanza secondo le esigenze del cliente, poi usa “Genera schema” per metterli sul foglio.</p></div>`}
   h+=`<div class="card"><h2 style="margin-top:0">Tubo per tubo</h2>${S.tubes.length?`<ul class="tubes">${S.tubes.map(t=>{const f=r.fill[t.id];return`<li><button class="tl" data-ht="${t.id}"><span>${esc(nm(t.a))} – ${esc(nm(t.b))}</span><span class="tag${f.ok?'':' bad'}">Ø${t.d} · ${f.n} fili</span></button>${wiresHTML(t.id)}</li>`}).join('')}</ul>`:'<p class="okmsg">Nessun tubo ancora: usa il tasto Tubo.</p>'}</div>`;
   const ord={Q:0,D:1,F:2,L:3};const ns=S.nodes.slice().sort((a,b)=>ord[a.t]-ord[b.t]||a.name.localeCompare(b.name,'it',{numeric:true}));
   h+=`<div class="card"><h2 style="margin-top:0">Scatola per scatola</h2>${ns.map(n=>`<div class="bx"><h4 class="bxh">${esc(n.name)} <span>${TN[n.t]}${n.t==='F'?' 50'+n.mod:''}</span></h4>${boxHTML(n.id)}</div>`).join('')||'<p class="okmsg">Niente da mostrare.</p>'}</div>`;
@@ -304,7 +346,17 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
   $('#rep').innerHTML=h}
 
 function panel(){const p=$('#sheet');if(!sel){p.hidden=true;return}let h='';
-  if(sel.t){const t=S.tubes.find(x=>x.id===sel.t);if(!t){sel=null;p.hidden=true;return}
+  if(sel.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r){sel=null;p.hidden=true;return}
+    h=`<div class="sh"><b>Stanza</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+    <label>Nome <input type="text" data-act="rname" value="${esc(r.name)}" maxlength="22"></label>
+    <label>Tipo <select data-act="rtype">${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}"${k===r.type?' selected':''}>${v.n}</option>`).join('')}</select></label>
+    <label>Livello impianto <select data-act="rlevel">${[1,2,3].map(l=>`<option value="${l}"${l==r.level?' selected':''}>${LVN[l]}</option>`).join('')}</select></label>
+    <h4>Dotazione (modificabile)</h4>
+    <div class="rnum"><label>Prese<input type="number" inputmode="numeric" min="0" max="40" data-act="rp" value="${r.p}"></label><label>Punti luce<input type="number" inputmode="numeric" min="0" max="30" data-act="rl" value="${r.l}"></label><label>Comandi<input type="number" inputmode="numeric" min="0" max="30" data-act="rc" value="${r.c}"></label></div>
+    <h4>Carichi dedicati</h4><div class="chk">${Object.entries(LOADS).map(([k,v])=>`<label><input type="checkbox" data-act="rload" data-k="${k}"${r.loads.includes(k)?' checked':''}>${esc(v)}</label>`).join('')}</div>
+    <button class="genbtn" data-act="genone">Genera lo schema di questa stanza</button>
+    <button class="del" data-act="delroom">Elimina questa stanza</button>`}
+  else if(sel.t){const t=S.tubes.find(x=>x.id===sel.t);if(!t){sel=null;p.hidden=true;return}
     h=`<div class="sh"><b>Tubo ${esc(nm(t.a))} – ${esc(nm(t.b))}</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
     <label>Diametro del tubo <select data-act="dia">${[16,20,25,32].map(d=>`<option value="${d}"${d==t.d?' selected':''}>Ø ${d} mm</option>`).join('')}</select></label>
     <h4>Fili da infilare</h4>${wiresHTML(t.id)}<button class="del" data-act="deltube">Elimina questo tubo</button>`}
@@ -324,6 +376,39 @@ function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
   if(d.k==='cmd'){const ls=S.nodes.filter(n=>n.t==='L');x+=`<select data-act="light" data-d="${d.id}" aria-label="Luce comandata"><option value="">scegli la luce…</option>${ls.map(l=>`<option value="${l.id}"${d.l===l.id?' selected':''}>accende ${esc(l.name)}</option>`).join('')}</select>`;
     const r=R.role[d.id];if(r)x+=`<em>→ qui va un ${RN[r.r]}${r.k>1?` (${r.i+1}° di ${r.k} comandi)`:''}</em>`}
   return x+`<button class="rm" data-act="rmdev" data-d="${d.id}" aria-label="Togli">×</button></li>`}
+
+/* ---------- stanze ---------- */
+function autoRect(i){const cols=3,cw=600,ch=460,gx=60,gy=120,c=i%cols,r=Math.floor(i/cols);return{x:gx+c*cw,y:gy+r*ch,w:cw-70,h:ch-90}}
+function addRoom(type,rect){const d=dotOf(type,2),base=ROOMT[type]?.n||'Stanza';let name=base,k=2;while(S.rooms.some(x=>x.name===name))name=base+' '+k++;
+  const rc=rect||autoRect(S.rooms.length),r={id:uid(),type,level:2,name,x:rc.x,y:rc.y,w:rc.w,h:rc.h,p:d.p,l:d.l,c:d.c,loads:(ROOMT[type]?.dl||[]).slice()};
+  S.rooms.push(r);return r}
+function predispo(r){const boxesP=Math.max(r.p>0?Math.ceil(r.p/3):0,0),boxesC=r.c>0?1:0;
+  return{p:r.p,l:r.l,c:r.c,der:1,frutti:boxesP+boxesC,loads:(r.loads||[])}}
+function buildRoom(r,q){const m=42,sx=v=>cl(sn(v),40,MX),sy=v=>cl(sn(v),40,MY);
+  const mk=(t,x,y,o)=>{const n=Object.assign({id:uid(),t,x:sx(x),y:sy(y),name:nextName(t),mod:3,dev:[],with:null,room:r.id},o||{});S.nodes.push(n);return n};
+  const tube=(a,b,d)=>{if(a&&b&&a!==b&&!S.tubes.some(t=>(t.a===a&&t.b===b)||(t.a===b&&t.b===a)))S.tubes.push({id:uid(),a,b,d})};
+  const D=mk('D',r.x+m,r.y+m);tube(q.id,D.id,25);
+  const Ls=[];for(let i=0;i<r.l;i++){const L=mk('L',r.x+r.w*(i+1)/(r.l+1),r.y+r.h*0.30);Ls.push(L);tube(D.id,L.id,20)}
+  if(r.c>0){const mod=r.c<=3?3:r.c<=4?4:6,fc=mk('F',r.x+m,r.y+r.h-m,{mod});
+    for(let i=0;i<r.c;i++)fc.dev.push({id:uid(),k:'cmd',l:Ls.length?Ls[i%Ls.length].id:null});tube(D.id,fc.id,20)}
+  let rem=r.p;const nb=Math.max(1,Math.ceil(r.p/3));for(let j=0;j<nb&&rem>0;j++){const take=Math.min(3,rem),fp=mk('F',r.x+r.w*(j+1)/(nb+1),r.y+r.h*0.62,{mod:3});
+    for(let i=0;i<take;i++)fp.dev.push({id:uid(),k:'p10'});tube(D.id,fp.id,20);rem-=take}
+  (r.loads||[]).forEach((k,idx)=>{const fd=mk('F',r.x+r.w-m,r.y+m+idx*62,{mod:4,dev:[{id:uid(),k:'sch'}]});fd.name=LOADS[k]||fd.name;tube(q.id,fd.id,25)})}
+function genSchema(onlyId){snap();
+  if(!onlyId){S.nodes=[];S.tubes=[]}
+  let q=S.nodes.find(n=>n.t==='Q');if(!q){q={id:uid(),t:'Q',x:80,y:80,name:'Quadro',mod:3,dev:[],with:null};S.nodes.push(q)}
+  (onlyId?S.rooms.filter(r=>r.id===onlyId):S.rooms).forEach(r=>{
+    if(onlyId){const ids=S.nodes.filter(n=>n.room===r.id).map(n=>n.id);S.nodes=S.nodes.filter(n=>n.room!==r.id);S.tubes=S.tubes.filter(t=>!ids.includes(t.a)&&!ids.includes(t.b))}
+    buildRoom(r,q)});
+  sel=null;setMode('sel');fitView();draw();toast('Schema generato (puoi annullare)')}
+function delRoom(id){snap();S.rooms=S.rooms.filter(x=>x.id!==id);const ids=S.nodes.filter(n=>n.room===id).map(n=>n.id);
+  S.nodes=S.nodes.filter(n=>n.room!==id);S.tubes=S.tubes.filter(t=>!ids.includes(t.a)&&!ids.includes(t.b));sel=null}
+function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🏠 Stanze della casa</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
+  if(S.rooms.length)h+=`<ul class="rlist">${S.rooms.map(r=>`<li><button class="rli" data-act="editroom" data-r="${r.id}"><span class="rn">${esc(r.name)}</span><span class="rt">${esc(ROOMT[r.type]?.n||'')} · L${r.level} · ${r.p}P ${r.l}L ${r.c}C</span></button></li>`).join('')}</ul>`;
+  else h+=`<p class="small">Nessuna stanza. Aggiungine una qui sotto (compare sul foglio), oppure usa lo strumento “Stanza” per disegnarne il contorno nei punti giusti.</p>`;
+  h+=`<label>Aggiungi stanza <select data-act="addroom"><option value="">scegli il tipo…</option>${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>`;
+  if(S.rooms.length)h+=`<button class="genbtn" data-act="genall">⚡ Genera lo schema di tutte le stanze</button><p class="small">Crea quadro, scatole, punti luce e tubi suggeriti in base a tipo, livello ed esigenze. Poi sposti e sistemi a mano. Sostituisce il disegno attuale (si può annullare).</p>`;
+  p.innerHTML=h;p.hidden=false}
 
 /* ---------- interazione ---------- */
 const sv=$('#cv');
@@ -352,6 +437,7 @@ sv.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.
     pinch={d:Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx:(q[0].x+q[1].x)/2,cy:(q[0].y+q[1].y)/2};return}
   if(pinch)return;
   const p=pt(e),gn=e.target.closest('[data-n]'),gt=e.target.closest('[data-t]');hi=null;
+  if(mode==='room'){roomDraft={x0:p.x,y0:p.y,x:p.x,y:p.y};sv.setPointerCapture(e.pointerId);return}
   if(mode==='tube'){if(!gn){toast('Tocca una scatola');return}const id=gn.dataset.n;
     if(!pend){pend=id;draw(true);toast('Ora tocca la seconda');return}
     if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
@@ -360,18 +446,24 @@ sv.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.
     snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
   if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false};sv.setPointerCapture(e.pointerId)}
   else if(gt){sel={t:gt.dataset.t};draw()}
-  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};sv.setPointerCapture(e.pointerId)}});
+  else{const gr=e.target.closest('[data-r]');pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null};sv.setPointerCapture(e.pointerId)}});
 sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
     if(d>0&&pinch.d>0)zoomAt(cx,cy,pinch.d/d);panScreen(cx-pinch.cx,cy-pinch.cy);pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
+  if(roomDraft){const q=pt(e);roomDraft.x=q.x;roomDraft.y=q.y;draw(true);return}
   if(pan){if(!pan.moved&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<8)return;pan.moved=true;panScreen(e.clientX-pan.lx,e.clientY-pan.ly);pan.lx=e.clientX;pan.ly=e.clientY;return}
   if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
   if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true)}});
 function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
-  if(pan){if(!pan.moved&&sel){sel=null;draw()}pan=null;return}
+  if(roomDraft){const rd=roomDraft;roomDraft=null;const w=Math.abs(rd.x-rd.x0),hh=Math.abs(rd.y-rd.y0);snap();
+    let rc;if(w<60||hh<60)rc={x:sn(rd.x0)-150,y:sn(rd.y0)-120,w:300,h:240};
+    else rc={x:sn(Math.min(rd.x0,rd.x)),y:sn(Math.min(rd.y0,rd.y)),w:sn(w),h:sn(hh)};
+    rc.x=cl(rc.x,0,WORLD.w-rc.w);rc.y=cl(rc.y,0,WORLD.h-rc.h);
+    const r=addRoom('altro',rc);sel={r:r.id};setMode('sel');draw();return}
+  if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
   if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
 sv.addEventListener('pointerup',ptrEnd);
-sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null});
+sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null});
 sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:1/1.12)},{passive:false});
 $('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
 $('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
@@ -381,24 +473,38 @@ const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){sel=null;draw();return}
   if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);sel=null;draw();return}
+  if(a==='editroom'){sel={r:b.dataset.r};draw();return}
+  if(a==='genall'){genSchema();return}
+  if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
+  if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
   const n=sel?.n&&N(sel.n);if(!n)return;
   if(a==='adddev'){snap();const k=b.dataset.k,d={id:uid(),k};if(k==='cmd'){const l=S.nodes.find(x=>x.t==='L');d.l=l?l.id:null}n.dev.push(d);draw()}
   if(a==='rmdev'){snap();n.dev=n.dev.filter(d=>d.id!==b.dataset.d);draw()}
   if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
     S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});sel=null;draw()}});
-sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name')return;snap();
+sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
+  if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
+  if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
+    if(a==='rtype'){r.type=v;const d=dotOf(r.type,r.level);r.p=d.p;r.l=d.l;r.c=d.c;r.loads=(ROOMT[r.type]?.dl||[]).slice()}
+    else if(a==='rlevel'){r.level=+v;const d=dotOf(r.type,r.level);r.p=d.p;r.l=d.l;r.c=d.c}
+    else if(a==='rp')r.p=cl(+v||0,0,40);else if(a==='rl')r.l=cl(+v||0,0,30);else if(a==='rc')r.c=cl(+v||0,0,30);
+    else if(a==='rload'){const k=e.target.dataset.k;if(e.target.checked){if(!r.loads.includes(k))r.loads.push(k)}else r.loads=r.loads.filter(x=>x!==k)}
+    draw();return}
   if(a==='dia'){const t=S.tubes.find(x=>x.id===sel.t);if(t)t.d=+v}
   else{const n=N(sel.n);if(!n)return;if(a==='mod')n.mod=+v;if(a==='with')n.with=v||null;if(a==='light'){const d=n.dev.find(x=>x.id===e.target.dataset.d);if(d)d.l=v||null}}
   draw()});
-sh.addEventListener('input',e=>{if(e.target.dataset.act!=='name')return;const n=N(sel.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}});
-sh.addEventListener('focusin',e=>{if(e.target.dataset.act==='name')snap()});
+sh.addEventListener('input',e=>{const a=e.target.dataset.act;
+  if(a==='name'){const n=N(sel?.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}return}
+  if(a==='rname'){const r=S.rooms.find(x=>x.id===sel?.r);if(r){r.name=e.target.value.trim()||r.name;draw(true)}}});
+sh.addEventListener('focusin',e=>{const a=e.target.dataset.act;if(a==='name'||a==='rname')snap()});
 $('#rep').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 $('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
-$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}S=JSON.parse(j);sel=null;pend=null;sync();draw()});
+$('#rooms').addEventListener('click',()=>{sel=null;openRooms()});
+$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
-  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
+  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
 function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
 S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
 }
