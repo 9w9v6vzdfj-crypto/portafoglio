@@ -303,7 +303,7 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
   return out.join('')||'<p class="okmsg">Qui per ora non arriva nessun filo.</p>'}
 
 /* ---------- disegno ---------- */
-function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
+function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
   S.rooms.forEach(r=>{const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}"/><text x="${r.x+14}" y="${r.y+28}" class="rm-l">${esc(r.name)}</text><text x="${r.x+14}" y="${r.y+48}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
   if(roomDraft){const x=Math.min(roomDraft.x0,roomDraft.x),y=Math.min(roomDraft.y0,roomDraft.y),w=Math.abs(roomDraft.x-roomDraft.x0),hh=Math.abs(roomDraft.y-roomDraft.y0);h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" class="rm-draft"/>`}
   S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
@@ -319,7 +319,7 @@ function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="
     const hr=n.t==='F'?n.mod*14+22:48;
     h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text></g>`});
   if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
-  $('#cv').innerHTML=h;report();if(!noPanel)panel();save()}
+  $('#cv').innerHTML=h;if(!light)report();if(!noPanel)panel();if(!light)save()}
 
 function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
   const any=r.err.length+r.warn.length+r.info.length;
@@ -432,28 +432,30 @@ function fitView(){const ns=S.nodes;if(!ns.length){view={x:0,y:0,w:800,h:800*VR}
   const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/VR),MINW,WORLD.w),hh=w*VR;
   view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
 function setMode(m){mode=m;pend=null;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]}
-sv.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){drag=null;pan=null;const q=[...pointers.values()];
+sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size>=2){drag=null;pan=null;roomDraft=null;const q=[...pointers.values()];
     pinch={d:Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx:(q[0].x+q[1].x)/2,cy:(q[0].y+q[1].y)/2};return}
-  if(pinch)return;
+  pinch=null;
   const p=pt(e),gn=e.target.closest('[data-n]'),gt=e.target.closest('[data-t]');hi=null;
-  if(mode==='room'){roomDraft={x0:p.x,y0:p.y,x:p.x,y:p.y};sv.setPointerCapture(e.pointerId);return}
+  if(mode==='room'){roomDraft={x0:p.x,y0:p.y,x:p.x,y:p.y};return}
   if(mode==='tube'){if(!gn){toast('Tocca una scatola');return}const id=gn.dataset.n;
     if(!pend){pend=id;draw(true);toast('Ora tocca la seconda');return}
     if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
     pend=null;draw(true);return}
   if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
     snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
-  if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false};sv.setPointerCapture(e.pointerId)}
+  if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false}}
   else if(gt){sel={t:gt.dataset.t};draw()}
-  else{const gr=e.target.closest('[data-r]');pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null};sv.setPointerCapture(e.pointerId)}});
+  else{const gr=e.target.closest('[data-r]');pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null}}});
 sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size<2)pinch=null;
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
     if(d>0&&pinch.d>0)zoomAt(cx,cy,pinch.d/d);panScreen(cx-pinch.cx,cy-pinch.cy);pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
-  if(roomDraft){const q=pt(e);roomDraft.x=q.x;roomDraft.y=q.y;draw(true);return}
+  if(roomDraft){const q=pt(e);roomDraft.x=q.x;roomDraft.y=q.y;draw(true,true);return}
   if(pan){if(!pan.moved&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<8)return;pan.moved=true;panScreen(e.clientX-pan.lx,e.clientY-pan.ly);pan.lx=e.clientX;pan.ly=e.clientY;return}
   if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
-  if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true)}});
+  if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true,true)}});
 function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
   if(roomDraft){const rd=roomDraft;roomDraft=null;const w=Math.abs(rd.x-rd.x0),hh=Math.abs(rd.y-rd.y0);snap();
     let rc;if(w<60||hh<60)rc={x:sn(rd.x0)-150,y:sn(rd.y0)-120,w:300,h:240};
@@ -463,7 +465,12 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
   if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
   if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
 sv.addEventListener('pointerup',ptrEnd);
-sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null});
+sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;draw()});
+/* rete di sicurezza: se un dito si solleva fuori dal foglio o si cambia app,
+   pulisci comunque i puntatori così lo zoom a due dita non resta "incastrato" */
+function ptrDrop(e){if(pointers.delete(e.pointerId)&&pointers.size<2)pinch=null}
+addEventListener('pointerup',ptrDrop);addEventListener('pointercancel',ptrDrop);
+addEventListener('blur',()=>{pointers.clear();pinch=null;pan=null;drag=null;roomDraft=null});
 sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:1/1.12)},{passive:false});
 $('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
 $('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
