@@ -68,6 +68,10 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 .rm-l{font:700 18px "Archivo",sans-serif;fill:var(--mut);pointer-events:none}
 .rm-s{font:600 14px "Archivo",sans-serif;fill:var(--mut);pointer-events:none;opacity:.85}
 .rm-draft{fill:var(--acc2);stroke:var(--acc);stroke-width:2.5;stroke-dasharray:7 4}
+.rm-h{fill:var(--acc);stroke:var(--paper);stroke-width:3}
+.rm-hit{fill:transparent;cursor:pointer}
+.rm-tab{fill:var(--acc2);stroke:var(--acc);stroke-width:1.5;cursor:move}
+.rm-tabt{font:700 15px "Archivo",sans-serif;fill:var(--ink);text-anchor:start;dominant-baseline:middle;pointer-events:none}
 /* report */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .msgs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -159,7 +163,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi toccala per scegliere tipo, livello ed esigenze.'};
+const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -183,7 +187,7 @@ let S,hist=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
 const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
-const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null;
+const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null;
 
 function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
@@ -304,7 +308,7 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
 
 /* ---------- disegno ---------- */
 function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
-  S.rooms.forEach(r=>{const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}"/><text x="${r.x+14}" y="${r.y+28}" class="rm-l">${esc(r.name)}</text><text x="${r.x+14}" y="${r.y+48}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
+  S.rooms.forEach(r=>{const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}"/><text x="${r.x+14}" y="${r.y+r.h-14}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
   if(roomDraft){const x=Math.min(roomDraft.x0,roomDraft.x),y=Math.min(roomDraft.y0,roomDraft.y),w=Math.abs(roomDraft.x-roomDraft.x0),hh=Math.abs(roomDraft.y-roomDraft.y0);h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" class="rm-draft"/>`}
   S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
     h+=`<g data-t="${t.id}"><line ${L} stroke="transparent" stroke-width="30"/><line ${L} class="tb${on?' on':''}"/><line ${L} class="tb2"/>`;
@@ -319,6 +323,10 @@ function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g"
     const hr=n.t==='F'?n.mod*14+22:48;
     h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text></g>`});
   if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
+  if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(r){const hs=cl(view.w*0.028,15,70);
+    [['nw',r.x,r.y],['ne',r.x+r.w,r.y],['sw',r.x,r.y+r.h],['se',r.x+r.w,r.y+r.h]].forEach(([k,hx,hy])=>{
+      h+=`<g data-rh="${k}" data-r="${r.id}"><rect x="${hx-hs}" y="${hy-hs}" width="${hs*2}" height="${hs*2}" class="rm-hit"/><rect x="${hx-hs*0.46}" y="${hy-hs*0.46}" width="${hs*0.92}" height="${hs*0.92}" rx="4" class="rm-h"/></g>`})}}
+  S.rooms.forEach(r=>{const tw=Math.min(Math.max(r.w-80,60),r.name.length*10+28),tx=r.x+(r.w-tw)/2;h+=`<g data-rg="${r.id}" data-r="${r.id}"><rect x="${tx}" y="${r.y}" width="${tw}" height="30" rx="8" class="rm-tab"/><text x="${tx+12}" y="${r.y+16}" class="rm-tabt">${esc(r.name)}</text></g>`});
   $('#cv').innerHTML=h;if(!light)report();if(!noPanel)panel();if(!light)save()}
 
 function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
@@ -348,6 +356,7 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
 function panel(){const p=$('#sheet');if(!sel){p.hidden=true;return}let h='';
   if(sel.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r){sel=null;p.hidden=true;return}
     h=`<div class="sh"><b>Stanza</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+    <p class="small" style="margin:2px 0 8px">Trascina la linguetta col nome per spostare la stanza (i suoi elementi la seguono); i quadratini arancioni agli angoli la ridimensionano. Se un angolo è coperto da questo pannello, trascina il foglio per portarlo in alto.</p>
     <label>Nome <input type="text" data-act="rname" value="${esc(r.name)}" maxlength="22"></label>
     <label>Tipo <select data-act="rtype">${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}"${k===r.type?' selected':''}>${v.n}</option>`).join('')}</select></label>
     <label>Livello impianto <select data-act="rlevel">${[1,2,3].map(l=>`<option value="${l}"${l==r.level?' selected':''}>${LVN[l]}</option>`).join('')}</select></label>
@@ -445,14 +454,31 @@ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catc
     pend=null;draw(true);return}
   if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
     snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
-  if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false}}
+  const gh=e.target.closest('[data-rh]'),grg=e.target.closest('[data-rg]'),gr=e.target.closest('[data-r]');
+  const startMove=id=>{const r=S.rooms.find(x=>x.id===id);if(r)roomMove={id,sx:p.x,sy:p.y,ox:r.x,oy:r.y,lx:r.x,ly:r.y,moved:false,snapped:false,kids:S.nodes.filter(n=>n.room===id).map(n=>n.id)}};
+  if(gh){roomResize={id:gh.dataset.r,k:gh.dataset.rh,snapped:false}}
+  else if(grg){startMove(grg.dataset.r)}
+  else if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false}}
   else if(gt){sel={t:gt.dataset.t};draw()}
-  else{const gr=e.target.closest('[data-r]');pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null}}});
+  else if(gr){startMove(gr.dataset.r)}
+  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false}}});
 sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pointers.size<2)pinch=null;
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
     if(d>0&&pinch.d>0)zoomAt(cx,cy,pinch.d/d);panScreen(cx-pinch.cx,cy-pinch.cy);pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
   if(roomDraft){const q=pt(e);roomDraft.x=q.x;roomDraft.y=q.y;draw(true,true);return}
+  if(roomResize){const r=S.rooms.find(x=>x.id===roomResize.id);if(!r){roomResize=null;return}const q=pt(e);
+    if(!roomResize.snapped){snap();roomResize.snapped=true}
+    let x1=r.x,y1=r.y,x2=r.x+r.w,y2=r.y+r.h;const px=sn(cl(q.x,0,WORLD.w)),py=sn(cl(q.y,0,WORLD.h));
+    if(roomResize.k[0]==='n')y1=py;else y2=py;if(roomResize.k[1]==='w')x1=px;else x2=px;
+    const MS=140;if(x2-x1<MS){if(roomResize.k[1]==='w')x1=x2-MS;else x2=x1+MS}if(y2-y1<MS){if(roomResize.k[0]==='n')y1=y2-MS;else y2=y1+MS}
+    r.x=x1;r.y=y1;r.w=x2-x1;r.h=y2-y1;draw(true,true);return}
+  if(roomMove){const r=S.rooms.find(x=>x.id===roomMove.id);if(!r){roomMove=null;return}const q=pt(e);
+    if(!roomMove.moved&&Math.hypot(q.x-roomMove.sx,q.y-roomMove.sy)<8)return;
+    if(!roomMove.snapped){snap();roomMove.snapped=true}roomMove.moved=true;
+    const nx=cl(sn(roomMove.ox+(q.x-roomMove.sx)),0,WORLD.w-r.w),ny=cl(sn(roomMove.oy+(q.y-roomMove.sy)),0,WORLD.h-r.h),dx=nx-roomMove.lx,dy=ny-roomMove.ly;
+    if(dx||dy){r.x=nx;r.y=ny;roomMove.lx=nx;roomMove.ly=ny;roomMove.kids.forEach(id=>{const n=N(id);if(n){n.x=cl(sn(n.x+dx),40,MX);n.y=cl(sn(n.y+dy),40,MY)}});draw(true,true)}
+    return}
   if(pan){if(!pan.moved&&Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<8)return;pan.moved=true;panScreen(e.clientX-pan.lx,e.clientY-pan.ly);pan.lx=e.clientX;pan.ly=e.clientY;return}
   if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
   if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true,true)}});
@@ -462,15 +488,17 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     else rc={x:sn(Math.min(rd.x0,rd.x)),y:sn(Math.min(rd.y0,rd.y)),w:sn(w),h:sn(hh)};
     rc.x=cl(rc.x,0,WORLD.w-rc.w);rc.y=cl(rc.y,0,WORLD.h-rc.h);
     const r=addRoom('altro',rc);sel={r:r.id};setMode('sel');draw();return}
-  if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
+  if(roomResize){roomResize=null;draw();return}
+  if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)sel={r:mv.id};draw();return}
+  if(pan){if(!pan.moved&&sel){sel=null;draw()}pan=null;return}
   if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
 sv.addEventListener('pointerup',ptrEnd);
-sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;draw()});
+sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null;draw()});
 /* rete di sicurezza: se un dito si solleva fuori dal foglio o si cambia app,
    pulisci comunque i puntatori così lo zoom a due dita non resta "incastrato" */
 function ptrDrop(e){if(pointers.delete(e.pointerId)&&pointers.size<2)pinch=null}
 addEventListener('pointerup',ptrDrop);addEventListener('pointercancel',ptrDrop);
-addEventListener('blur',()=>{pointers.clear();pinch=null;pan=null;drag=null;roomDraft=null});
+addEventListener('blur',()=>{pointers.clear();pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null});
 sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:1/1.12)},{passive:false});
 $('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
 $('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
