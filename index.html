@@ -1,850 +1,367 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portafoglio — Tracciatore Spese</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Schema Fili">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Schema fili impianto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-2: #273549;
-    --border: #334155;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --green: #34d399;
-    --red: #f87171;
-    --yellow: #fbbf24;
-    --purple: #a78bfa;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(160deg, #0f172a 0%, #131f38 100%);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 24px 16px 64px;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 18px; }
-  header h1 { margin: 0 0 4px; font-size: 1.7rem; letter-spacing: .5px; }
-  header p { margin: 0; color: var(--muted); font-size: .9rem; }
-
-  /* Tabs */
-  .tabs {
-    display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 6px; margin-bottom: 18px;
-  }
-  .tabs button {
-    flex: 1; background: transparent; border: none; color: var(--muted);
-    padding: 10px; border-radius: 9px; cursor: pointer; font-size: .95rem; font-weight: 600;
-    transition: background .15s, color .15s;
-  }
-  .tabs button.active { background: var(--accent); color: #0f172a; }
-
-  .month-bar {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 18px;
-  }
-  .month-bar label { font-size: .85rem; color: var(--muted); }
-  .month-bar input[type="month"] {
-    flex: 1; background: var(--panel-2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 1rem;
-    color-scheme: dark;
-  }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px; margin-bottom: 18px;
-  }
-  .card h2 {
-    margin: 0 0 14px; font-size: 1.05rem; display: flex;
-    align-items: center; justify-content: space-between;
-  }
-  .card h2 .tot { font-size: .9rem; color: var(--muted); font-weight: 500; }
-  .hint { font-size: .78rem; color: var(--muted); margin: -6px 0 12px; line-height: 1.4; }
-
-  .row {
-    display: grid; grid-template-columns: 1fr 130px 36px;
-    gap: 8px; margin-bottom: 8px; align-items: center;
-  }
-  .row input {
-    background: var(--panel-2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 8px; padding: 9px 11px; font-size: .95rem;
-    width: 100%;
-  }
-  .row input:focus { outline: none; border-color: var(--accent); }
-  .row input[type="number"] { text-align: right; }
-  .row .del {
-    background: transparent; border: none; color: var(--muted);
-    font-size: 1.2rem; cursor: pointer; border-radius: 8px; padding: 4px;
-    transition: color .15s, background .15s;
-  }
-  .row .del:hover { color: var(--red); background: rgba(248,113,113,.12); }
-
-  .add-btn {
-    background: transparent; border: 1px dashed var(--border); color: var(--accent);
-    border-radius: 8px; padding: 9px; width: 100%; cursor: pointer;
-    font-size: .9rem; margin-top: 4px; transition: border-color .15s, background .15s;
-  }
-  .add-btn:hover { border-color: var(--accent); background: rgba(56,189,248,.08); }
-
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .field label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 5px; }
-  .field input {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 10px 12px; font-size: 1rem; width: 100%; text-align: right;
-  }
-  .field input:focus { outline: none; border-color: var(--accent); }
-
-  /* Result */
-  .result {
-    background: linear-gradient(160deg, #1e293b 0%, #1a2a44 100%);
-    border: 1px solid var(--border);
-  }
-  .headline {
-    text-align: center; padding: 8px 0 18px; border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .headline .label { color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
-  .headline .amount { font-size: 2.6rem; font-weight: 700; line-height: 1; }
-  .headline .amount.pos { color: var(--green); }
-  .headline .amount.neg { color: var(--red); }
-  .headline .sub { color: var(--muted); font-size: .82rem; margin-top: 8px; }
-
-  .breakdown { display: flex; flex-direction: column; gap: 2px; }
-  .bd-row {
-    display: flex; justify-content: space-between; padding: 8px 4px;
-    font-size: .92rem; border-bottom: 1px solid rgba(51,65,85,.5);
-  }
-  .bd-row:last-child { border-bottom: none; }
-  .bd-row .k { color: var(--muted); }
-  .bd-row .v { font-variant-numeric: tabular-nums; }
-  .bd-row.minus .v { color: var(--red); }
-  .bd-row.plus .v { color: var(--green); }
-  .bd-row.set .v { color: var(--purple); }
-  .bd-row.total { font-weight: 700; font-size: 1rem; margin-top: 6px;
-    border-top: 1px solid var(--border); border-bottom: none; padding-top: 12px; }
-
-  .warn {
-    background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4);
-    color: var(--yellow); border-radius: 10px; padding: 10px 12px;
-    font-size: .85rem; margin-top: 14px; text-align: center;
-  }
-
-  .settings-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 8px 0;
-  }
-  .settings-row label { font-size: .9rem; color: var(--muted); }
-  .settings-row input {
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 8px 10px; width: 110px; text-align: right; font-size: .95rem;
-  }
-  .footer-actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
-  .footer-actions button {
-    flex: 1; min-width: 120px; background: var(--panel-2); border: 1px solid var(--border);
-    color: var(--muted); border-radius: 8px; padding: 10px; cursor: pointer; font-size: .85rem;
-  }
-  .footer-actions button:hover { color: var(--text); border-color: var(--accent); }
-  .saved-tag { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 10px; min-height: 1em; }
-
-  /* Storico */
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-  .stat {
-    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px; text-align: center;
-  }
-  .stat .v { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .k { font-size: .72rem; color: var(--muted); margin-top: 4px; }
-  .stat .v.green { color: var(--green); }
-  .stat .v.purple { color: var(--purple); }
-
-  .chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding: 4px 0 0; }
-  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
-  .bar {
-    width: 100%; max-width: 42px; border-radius: 6px 6px 0 0;
-    background: linear-gradient(180deg, var(--accent), #2563eb); min-height: 3px;
-    transition: height .3s; cursor: default;
-  }
-  .bar.neg { background: linear-gradient(180deg, var(--red), #b91c1c); }
-  .bar-label { font-size: .68rem; color: var(--muted); white-space: nowrap; }
-
-  .hist-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-  .hist-table th, .hist-table td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border); }
-  .hist-table th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .3px; }
-  .hist-table td:first-child, .hist-table th:first-child { text-align: left; }
-  .hist-table tbody tr { cursor: pointer; }
-  .hist-table tbody tr:hover { background: rgba(56,189,248,.06); }
-  .hist-table .pos { color: var(--green); }
-  .hist-table .neg { color: var(--red); }
-  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: .9rem; }
-
-  .hidden { display: none; }
-  @media (max-width: 480px) {
-    .row { grid-template-columns: 1fr 100px 32px; }
-    .headline .amount { font-size: 2.1rem; }
-    .stat .v { font-size: 1.05rem; }
-    .hist-table th, .hist-table td { padding: 7px 4px; font-size: .8rem; }
-  }
+/* VOICE: pratico, da cantiere, chiaro come un foglio di lavoro dell'elettricista
+   IDEA: la pianta a quadretti su cui l'elettricista segna scatole e tubi prima di tirare i fili
+   PICTURE: il foglio a quadretti stesso, con scatole, tubi corrugati e il numero di fili in ogni tubo
+   COLOUR and TYPE: bianco carta, inchiostro scuro, i colori veri dei fili (marrone, blu, giallo-verde, nero, grigio), arancio come accento; Archivo
+   LAYOUT: titolo breve, strumenti, foglio; sotto (o a destra su schermo largo) la spiegazione tubo per tubo e scatola per scatola */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1115);--paper:light-dark(#ffffff,#161b21);--grid:light-dark(#dce6f3,#232c37);--ink:light-dark(#14171c,#e7eaee);--mut:light-dark(#566170,#9ba5b1);--line:light-dark(#d3d9e1,#2c343e);--acc:#d9480f;--acc2:light-dark(#fff1e8,#3a2216);--tube:light-dark(#8b939c,#6c7680);--tube2:light-dark(#5d656e,#9aa3ad);--F:#8b5a2b;--N:#2563eb;--R:light-dark(#1b1b1b,#cfcfcf);--V:#9aa0a6;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3b1714);--infobg:light-dark(#eef4ff,#14233b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 6px;font-stretch:112%;font-weight:800;text-wrap:balance}
+h2{font-size:21px;margin:26px 0 10px;font-stretch:110%}
+h4{font-size:16px;margin:16px 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(4vw,12px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left))}
+.lead{color:var(--mut);margin:0 0 14px;max-width:68ch}
+.cols{display:grid;gap:22px}
+@media(min-width:980px){.cols{grid-template-columns:minmax(0,620px) minmax(0,1fr);align-items:start}.left{position:sticky;top:10px}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tools button,.btn{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:600 15px "Archivo",sans-serif;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tools svg{width:20px;height:20px;flex:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:14px;color:var(--mut);margin:0 0 8px;min-height:21px}
+.sheetwrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+#cv{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:15px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px}
+.opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);max-width:100%}
+/* svg */
+.tb{stroke:var(--tube);stroke-width:14;stroke-linecap:round}
+.tb2{stroke:var(--tube2);stroke-width:14;stroke-dasharray:1.6 3.2;stroke-linecap:butt;pointer-events:none}
+.tb.on{stroke:var(--acc)}
+.bd{fill:var(--paper);stroke:var(--ink);stroke-width:2}.bd.bad{fill:var(--bad);stroke:var(--bad)}
+.bt{font:700 19px "Archivo",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}.bd.bad+.bt{fill:#fff}
+.nq{fill:var(--ink)}.nqt{font:800 26px "Archivo",sans-serif;fill:var(--paper);text-anchor:middle}
+.nd{fill:var(--paper);stroke:var(--ink);stroke-width:2.5}.nx{stroke:var(--ink);stroke-width:2}
+.nl{fill:light-dark(#fff7d6,#3a3311);stroke:var(--ink);stroke-width:2.5}
+.nf{fill:var(--paper);stroke:var(--ink);stroke-width:2.5}
+.mp{fill:light-dark(#e8eef7,#22303f)}.mc{fill:light-dark(#fde8dc,#3d2517)}
+.mt{font:700 14px "Archivo",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.nn{font:700 21px "Archivo",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px;pointer-events:none}
+.halo{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:6 5}
+.pend .halo{stroke-dasharray:none}
+/* report */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.msgs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.msgs li{padding:9px 12px;border-radius:9px;font-size:15px}
+.e{background:var(--badbg);color:var(--bad);font-weight:600}.wn{background:var(--badbg)}.i{background:var(--infobg)}
+.okmsg{color:var(--mut);font-size:15px;margin:0}
+.tubes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tl{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;width:100%;font-weight:700;font-size:16px;min-height:32px;align-items:center}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);white-space:nowrap}.tag.bad{background:var(--bad);color:#fff}
+.wires{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:15px}
+.wires li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w{width:26px;height:9px;border-radius:5px;flex:none;border:1px solid light-dark(transparent,#0006)}
+.w.pe{background:repeating-linear-gradient(90deg,#f0c400 0 6px,#2e9e44 6px 12px)}
+.sec{color:var(--mut);font-size:14px;white-space:nowrap}
+.bx p{margin:0 0 8px;font-size:15px}.bx p b{white-space:nowrap}
+.bxh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.bxh span{color:var(--mut);font-size:14px}
+.rules{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+/* bottom sheet */
+#sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:62vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0003;padding:6px 16px calc(22px + env(safe-area-inset-bottom));z-index:5}
+#sheet[hidden]{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-6px;background:var(--paper);padding:8px 0;z-index:1}
+.sh b{font-size:18px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;cursor:pointer}
+#sheet label{display:grid;gap:4px;font-size:14px;color:var(--mut);margin:8px 0}
+.devs{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.devs li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.devs .dn{font-weight:700;flex:1 1 140px}.devs em{font-style:normal;font-size:14px;color:var(--acc);flex-basis:100%}
+.rm{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.addrow{display:flex;flex-wrap:wrap;gap:6px}
+.addrow button{min-height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--acc);background:var(--acc2);color:var(--ink);font:600 14px "Archivo",sans-serif;cursor:pointer}
+.mods{font-size:14px;color:var(--mut)}.bad{color:var(--bad)}
+.del{margin-top:14px;min-height:44px;width:100%;border-radius:10px;border:1px solid var(--bad);background:transparent;color:var(--bad);font:600 15px "Archivo",sans-serif;cursor:pointer}
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.small{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>💰 Portafoglio</h1>
-    <p>Quanto posso spendere davvero questo mese?</p>
-  </header>
-
-  <div class="tabs">
-    <button id="tab-mese" class="active" data-tab="mese">Mese</button>
-    <button id="tab-storico" data-tab="storico">Storico</button>
-  </div>
-
-  <!-- ============ VISTA MESE ============ -->
-  <div id="view-mese">
-    <div class="month-bar">
-      <label for="month">Mese</label>
-      <input type="month" id="month">
-    </div>
-
-    <!-- Entrate -->
-    <div class="card">
-      <h2>Entrate <span class="tot" id="tot-entrate">0 €</span></h2>
-      <div class="two-col">
-        <div class="field">
-          <label for="stip1">Stipendio 1</label>
-          <input type="number" id="stip1" inputmode="decimal" placeholder="0" step="0.01">
-        </div>
-        <div class="field">
-          <label for="stip2">Stipendio 2</label>
-          <input type="number" id="stip2" inputmode="decimal" placeholder="0" step="0.01">
-        </div>
+  <h1>Schema fili: cosa passa in ogni tubo</h1>
+  <p class="lead">Disegna quadro, scatole e tubi corrugati come sono (o saranno) nei muri. Per ogni tubo ti dico quali fili infilare, per ogni scatola cosa collegare. Tocca una scatola per riempirla di prese e comandi.</p>
+  <div class="cols">
+    <div class="left">
+      <div class="tools" id="tools" role="toolbar" aria-label="Strumenti">
+        <button data-mode="sel" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-3 6z"/></svg>Sposta / apri</button>
+        <button data-mode="Q" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
+        <button data-mode="F" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola frutti</button>
+        <button data-mode="D" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Derivazione</button>
+        <button data-mode="L" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Punto luce</button>
+        <button data-mode="tube" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
       </div>
-      <div id="entrate-extra" style="margin-top:12px"></div>
-      <button class="add-btn" data-add="entrate">+ Aggiungi altra entrata</button>
-    </div>
-
-    <!-- Spese fisse -->
-    <div class="card">
-      <h2>Spese fisse <span class="tot" id="tot-fisse">0 €</span></h2>
-      <div id="fisse-list"></div>
-      <button class="add-btn" data-add="fisse">+ Aggiungi spesa fissa</button>
-    </div>
-
-    <!-- Spese variabili -->
-    <div class="card">
-      <h2>Spese variabili <span class="tot" id="tot-variabili">0 €</span></h2>
-      <div id="variabili-list"></div>
-      <button class="add-btn" data-add="variabili">+ Aggiungi spesa variabile</button>
-    </div>
-
-    <!-- Spese impreviste -->
-    <div class="card">
-      <h2>Spese impreviste <span class="tot" id="tot-impreviste">0 €</span></h2>
-      <p class="hint">Spese capitate questo mese: manutenzione auto, dentista, riparazioni…</p>
-      <div id="impreviste-list"></div>
-      <button class="add-btn" data-add="impreviste">+ Aggiungi spesa imprevista</button>
-    </div>
-
-    <!-- Obiettivi -->
-    <div class="card">
-      <h2>Obiettivi e accantonamenti</h2>
-      <div class="settings-row">
-        <label for="risparmio">🎯 Obiettivo risparmio</label>
-        <input type="number" id="risparmio" inputmode="decimal" placeholder="1000" step="0.01">
+      <p class="hint" id="hint"></p>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg></div>
+      <div class="opts">
+        <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
+        <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
+        <button class="btn" id="undo">Annulla</button>
+        <button class="btn" id="ex">Esempio</button>
+        <button class="btn" id="clr">Svuota</button>
       </div>
-      <div class="settings-row">
-        <label for="fondo">🐖 Fondo imprevisti (al mese)</label>
-        <input type="number" id="fondo" inputmode="decimal" placeholder="0" step="0.01">
-      </div>
-      <p class="hint">Quanto metti da parte ogni mese per i futuri imprevisti. Si accumula e nello Storico vedi il fondo che cresce; le spese impreviste lo intaccano.</p>
-      <div class="settings-row">
-        <label for="riserva">🛟 Riserva sui conti (% entrate)</label>
-        <input type="number" id="riserva" inputmode="decimal" placeholder="5" step="0.1">
-      </div>
+      <p class="small">Parte già con un esempio: un corridoio con una luce comandata da due punti (deviatori) e tre scatole con prese. Il lavoro si salva su questo dispositivo.</p>
     </div>
-
-    <!-- Risultato -->
-    <div class="card result">
-      <div class="headline">
-        <div class="label">Questo mese puoi spendere</div>
-        <div class="amount pos" id="disponibile">0 €</div>
-        <div class="sub">per le altre spese (mangiare, svago, ecc.)</div>
-      </div>
-      <div class="breakdown" id="breakdown"></div>
-      <div id="warn-box"></div>
-      <div class="footer-actions">
-        <button id="copy-prev">📋 Copia mese precedente</button>
-        <button id="reset-month">🗑 Svuota mese</button>
-        <button id="copy-summary">📤 Copia riepilogo</button>
-      </div>
-      <div class="saved-tag" id="saved-tag"></div>
-    </div>
-
-    <!-- Backup -->
-    <div class="card">
-      <h2>Backup dei dati</h2>
-      <p class="hint">I dati restano solo in questo browser. Esportali in un file per non perderli se pulisci la cronologia o cambi dispositivo.</p>
-      <div class="footer-actions">
-        <button id="export-data">💾 Esporta backup</button>
-        <button id="import-data">📥 Importa backup</button>
-      </div>
-      <input type="file" id="import-file" accept="application/json,.json" class="hidden">
-    </div>
-  </div>
-
-  <!-- ============ VISTA STORICO ============ -->
-  <div id="view-storico" class="hidden">
-    <div class="stats">
-      <div class="stat"><div class="v" id="st-mesi">0</div><div class="k">Mesi registrati</div></div>
-      <div class="stat"><div class="v green" id="st-media">0 €</div><div class="k">Disponibile medio</div></div>
-      <div class="stat"><div class="v purple" id="st-fondo">0 €</div><div class="k">Fondo imprevisti</div></div>
-    </div>
-
-    <div class="card">
-      <h2>Andamento disponibile</h2>
-      <div class="chart" id="chart"></div>
-    </div>
-
-    <div class="card">
-      <h2>Dettaglio mesi</h2>
-      <div id="hist-wrap"></div>
-    </div>
+    <div id="rep" aria-live="polite"></div>
   </div>
 </div>
-
+<div id="sheet" hidden></div>
+<div id="toast"></div>
 <script>
-(function () {
-  "use strict";
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='impianto-fili-v1';
+const DEV={p10:{n:'Presa 10A',m:1,s:'P'},p16:{n:'Presa bipasso 10/16A',m:1,s:'B'},sch:{n:'Presa Schuko',m:2,s:'SCH'},cmd:{n:'Comando luce',m:1,s:'I'}};
+const RN={int:'interruttore',devA:'deviatore',inv:'invertitore',devB:'deviatore'};
+const RS={int:'I',devA:'D',devB:'D',inv:'INV'};
+const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce'};
+const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
+const WD={1.5:3.0,2.5:3.6};
+const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
+const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.'};
+let S,hist=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
 
-  var STORAGE_KEY = "portafoglio.v1";
-  var LISTS = ["entrate", "fisse", "variabili", "impreviste"];
+function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
+  const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
+  a('q','Q',120,120,'Quadro');a('d1','D',400,320,'D1');a('l1','L',600,160,'L1');
+  a('s1','F',200,580,'S1',{dev:[{id:'a1',k:'p10'},{id:'a2',k:'cmd',l:'l1'}]});
+  a('s2','F',640,560,'S2',{mod:4,dev:[{id:'a3',k:'p10'},{id:'a4',k:'sch'}]});
+  a('s3','F',400,820,'S3',{dev:[{id:'a5',k:'cmd',l:'l1'},{id:'a6',k:'p16'}]});
+  [['q','d1',25],['d1','l1',20],['d1','s1',20],['d1','s2',20],['d1','s3',20]].forEach(([x,y,d],i)=>s.tubes.push({id:'t'+i,a:x,b:y,d}));
+  return s}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes))return j}catch(e){}return example()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}
+const N=id=>S.nodes.find(n=>n.id===id);
+const nm=id=>{const n=N(id);return n?n.name:'?'};
+const uid=()=>'x'+(S.seq++);
+function nextName(t){if(t==='Q')return'Quadro';const p={F:'S',D:'D',L:'L'}[t];let i=1;while(S.nodes.some(n=>n.name===p+i))i++;return p+i}
+const fs=v=>String(v).replace('.',',');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 
-  // ---- Stato ----
-  function defaultMonthData() {
-    return {
-      stip1: "", stip2: "",
-      entrate: [],
-      fisse: [
-        { nome: "Mutuo", valore: "" },
-        { nome: "Finanziamento", valore: "" }
-      ],
-      variabili: [
-        { nome: "Bollette", valore: "" }
-      ],
-      impreviste: [],
-      risparmio: "1000",
-      fondo: "",
-      riserva: "5"
-    };
-  }
+/* ---------- calcolo ---------- */
+function calc(){
+  const err=[],warn=[],info=[];
+  const adj={};S.nodes.forEach(n=>adj[n.id]=[]);
+  const len=t=>{const a=N(t.a),b=N(t.b);return Math.hypot(a.x-b.x,a.y-b.y)};
+  S.tubes.forEach(t=>{const w=len(t);adj[t.a].push({to:t.b,t:t.id,w});adj[t.b].push({to:t.a,t:t.id,w})});
+  function sp(src){const dist={},prev={},done=new Set(),ss=new Set(src);src.forEach(s=>dist[s]=0);
+    for(;;){let u=null,b=Infinity;for(const k in dist)if(!done.has(k)&&dist[k]<b){b=dist[k];u=k}
+      if(u===null)break;done.add(u);const pen=(!ss.has(u)&&N(u).t!=='D')?150:0;
+      for(const e of adj[u]){const d=b+e.w+pen;if(d<(dist[e.to]??Infinity)){dist[e.to]=d;prev[e.to]={n:u,t:e.t}}}}
+    return{dist,prev}}
+  const q=S.nodes.find(n=>n.t==='Q');
+  if(!q)err.push('Manca il quadro (o il punto da cui arriva la linea): aggiungilo con il tasto Quadro.');
+  const add=(m,id,u)=>{if(!m.has(id))m.set(id,[]);if(u)m.get(id).push(u)};
+  const lamps=S.nodes.filter(n=>n.t==='L');
+  const rootOf=l=>{let c=l;const seen=new Set();while(c.with&&N(c.with)&&!seen.has(c.id)){seen.add(c.id);c=N(c.with)}return c};
+  const groups={};lamps.forEach(l=>{const r=rootOf(l);(groups[r.id]??={root:r,lamps:[],cmds:[]}).lamps.push(l)});
+  const role={},tFp=new Map(),tFl=new Map(),tNl=new Map(),tPE=new Map(),extra=[];
+  S.nodes.forEach(n=>{if(n.t!=='F')return;
+    n.dev.forEach(d=>{if(d.k==='cmd'){const l=N(d.l);if(!l||l.t!=='L'){warn.push(`In ${esc(n.name)} c'è un comando luce senza luce scelta: apri la scatola e scegli quale luce accende.`);return}
+        groups[rootOf(l).id].cmds.push({d,box:n.id})}
+      else{add(tFp,n.id,DEV[d.k].n);add(tPE,n.id,DEV[d.k].n)}})});
+  const dQ=q?sp([q.id]).dist:{};
+  Object.values(groups).forEach(g=>{const L=g.root.name;
+    g.lamps.forEach(l=>{add(tNl,l.id,'lampada '+l.name);add(tPE,l.id,'lampada '+l.name)});
+    const c=g.cmds.slice();
+    if(!c.length){warn.push(`La luce ${esc(L)} non ha nessun comando: in una scatola frutti aggiungi “Comando luce” e scegli ${esc(L)}.`);return}
+    const dL=sp([g.root.id]).dist;
+    c.sort((a,b)=>(dL[a.box]??1e9)-(dL[b.box]??1e9));const last=c.shift();
+    c.sort((a,b)=>(dQ[a.box]??1e9)-(dQ[b.box]??1e9));
+    const ch=[...c,last],k=ch.length;
+    const rl=(x,i)=>k===1?'int':i===0?'devA':i===k-1?'devB':'inv';
+    const lab=(x,i)=>RN[rl(x,i)]+' di '+L;
+    ch.forEach((x,i)=>role[x.d.id]={r:rl(x,i),g:L,prev:i?ch[i-1].box:null,next:i<k-1?ch[i+1].box:null,k,i});
+    add(tFl,ch[0].box,lab(ch[0],0));
+    for(let i=0;i<k-1;i++){const m=new Map();add(m,ch[i].box,lab(ch[i],i));add(m,ch[i+1].box,lab(ch[i+1],i+1));
+      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',1.5,2,m,ch[i].box])}
+    const m=new Map();add(m,last.box,lab(last,k-1));g.lamps.forEach(l=>add(m,l.id,'lampada '+l.name));
+    extra.push(['R','Ritorno '+L,'var(--R)','nero',1.5,1,m,last.box]);
+    if(k>=3)info.push(`La luce ${esc(L)} ha ${k} comandi: servono 2 deviatori (il primo e l'ultimo) e ${k-2} invertitor${k-2>1?'i':'e'} in mezzo.`)});
+  const nets=[];const net=(key,label,col,cname,sec,n,uses,root)=>nets.push({key,label,col,cname,sec,n,uses,root,edges:new Set()});
+  const hasP=tFp.size>0;const copy=m=>new Map([...m].map(([k,v])=>[k,v.slice()]));
+  if(S.unified){const tF=copy(tFp),tN=copy(tFp);for(const[k,v]of tFl)v.forEach(u=>add(tF,k,u));for(const[k,v]of tNl)v.forEach(u=>add(tN,k,u));
+    net('F','Fase','var(--F)','marrone',2.5,1,tF,q?.id);net('N','Neutro','var(--N)','blu',2.5,1,tN,q?.id)}
+  else{net('Fp','Fase prese','var(--F)','marrone',2.5,1,tFp,q?.id);net('Np','Neutro prese','var(--N)','blu',2.5,1,copy(tFp),q?.id);
+    net('Fl','Fase luci','var(--F)','marrone',1.5,1,tFl,q?.id);net('Nl','Neutro luci','var(--N)','blu',1.5,1,tNl,q?.id)}
+  net('PE','Terra','pe','giallo‑verde',hasP?2.5:1.5,1,tPE,q?.id);
+  extra.forEach(e=>net(...e));
+  const lost=new Set();
+  nets.forEach(o=>{const terms=[...o.uses.keys()];if(!terms.length||!o.root)return;
+    const tree=new Set([o.root]);const rem=new Set(terms.filter(t=>t!==o.root));
+    while(rem.size){const{dist,prev}=sp([...tree]);let best=null,b=Infinity;for(const r of rem)if((dist[r]??Infinity)<b){b=dist[r];best=r}
+      if(best===null){rem.forEach(r=>lost.add(r));break}
+      let c=best;while(!tree.has(c)){const p=prev[c];o.edges.add(p.t);tree.add(c);c=p.n}
+      for(const r of[...rem])if(tree.has(r))rem.delete(r)}});
+  lost.forEach(id=>err.push(`${esc(nm(id))} non è collegata con un tubo al resto dell'impianto: i fili non ci possono arrivare.`));
+  const tw={},fill={};S.tubes.forEach(t=>tw[t.id]=[]);nets.forEach(o=>o.edges.forEach(t=>tw[t].push(o)));
+  S.tubes.forEach(t=>{let n=0,a=0;tw[t.id].forEach(o=>{n+=o.n;a+=o.n*WD[o.sec]**2});
+    const Db=n<=1?Math.sqrt(a):Math.sqrt(a/0.7),need=Db*1.3,ok=need<=TUBE_IN[t.d];
+    const sug=ok?null:[16,20,25,32].find(d=>TUBE_IN[d]>=need)||null;fill[t.id]={n,ok,sug};
+    if(!ok)warn.push(`Il tubo ${esc(nm(t.a))}–${esc(nm(t.b))} (Ø${t.d}) è troppo pieno: ${n} fili. ${sug?'Serve almeno un Ø'+sug:'Serve un secondo tubo'}, oppure sposta dei fili su un altro percorso.`)});
+  S.nodes.forEach(n=>{const deg=adj[n.id].length;
+    if(n.t==='F'){const m=n.dev.reduce((s,d)=>s+DEV[d.k].m,0);if(m>n.mod)warn.push(`In ${esc(n.name)} hai messo ${m} moduli ma la scatola ne tiene ${n.mod}: usa una scatola più grande.`);
+      if(!n.dev.length)info.push(`${esc(n.name)} è vuota: toccala e aggiungi prese o comandi.`);
+      if(deg>=3)info.push(`In ${esc(n.name)} arrivano ${deg} tubi: una scatola frutti si riempie in fretta. Se puoi, falli passare da una derivazione.`)}
+    if(n.t==='D'&&deg===1)info.push(`${esc(n.name)} ha un solo tubo: una derivazione serve dove i tubi si dividono.`)});
+  const mat={},tub={};
+  S.tubes.forEach(t=>{const m=len(t)/40*S.scale*1.15;tub[t.d]=(tub[t.d]||0)+m;
+    tw[t.id].forEach(o=>{const k=o.cname+' '+fs(o.sec)+' mm²';(mat[k]??={m:0,o}).m+=o.n*(m+0.6)})});
+  return{nets,tw,fill,role,err,warn,info,mat,tub}}
 
-  // Garantisce che un mese caricato (anche da versioni vecchie) abbia tutti i campi
-  function normalize(m) {
-    var def = defaultMonthData();
-    var out = {};
-    out.stip1 = m && m.stip1 != null ? m.stip1 : "";
-    out.stip2 = m && m.stip2 != null ? m.stip2 : "";
-    LISTS.forEach(function (k) {
-      out[k] = m && Array.isArray(m[k]) ? m[k] : (k === "fisse" || k === "variabili" ? def[k] : []);
-    });
-    out.risparmio = m && m.risparmio != null ? m.risparmio : def.risparmio;
-    out.fondo = m && m.fondo != null ? m.fondo : "";
-    out.riserva = m && m.riserva != null ? m.riserva : def.riserva;
-    return out;
-  }
+/* ---------- testi ---------- */
+const chip=o=>`<span class="w${o.col==='pe'?' pe':''}"${o.col==='pe'?'':` style="background:${o.col}"`}></span>`;
+const wlab=o=>`${chip(o)}<b>${esc(o.label)}</b> <span class="sec">${o.n>1?o.n+' fili ':''}${o.cname} ${fs(o.sec)} mm²</span>`;
+function wiresHTML(tid){const ws=R.tw[tid]||[];if(!ws.length)return'<p class="okmsg">Per ora in questo tubo non passa nessun filo.</p>';
+  return`<ul class="wires">${ws.map(o=>`<li>${wlab(o)}</li>`).join('')}</ul>`}
+function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
+  R.nets.forEach(o=>{const conns=[...o.edges].map(t=>S.tubes.find(x=>x.id===t)).filter(t=>t&&(t.a===id||t.b===id)).map(t=>nm(t.a===id?t.b:t.a));
+    const u=o.uses.get(id)||[];if(!conns.length&&u.length<2)return;
+    const two=o.n>1,fw=two?'i 2 fili':'il filo',to=conns.map(esc).join(', ');let t;
+    if(n.t==='Q')t=`esce verso ${to}. ${QH[o.key]||''}`;
+    else if(!u.length)t=conns.length===2?`passa soltanto (da ${esc(conns[0])} a ${esc(conns[1])}): infila ${two?'i 2 fili interi':'il filo intero'}, senza tagliarlo.`:`giunzione: unisci in un morsetto a leva da ${conns.length} posti i fili che vanno verso ${to}.`;
+    else if(!conns.length)t=`${two?'2 ponticelli':'un ponticello'} qui dentro tra ${u.map(esc).join(' e ')}.`;
+    else if(conns.length+u.length===2)t=`arriva dal tubo verso ${to} e va dritto a: ${esc(u[0])}.`;
+    else{const tot=conns.length+u.length;t=`unisci i fili dei tubi verso ${to} e porta un filo a ${u.map(esc).join(', ')}: morsetto a leva da ${tot} posti${n.t==='F'?', oppure entra‑esci sui morsetti doppi del frutto (se li ha)':''}.`;
+      if(n.t==='F'&&conns.length>=3)t+=' È una giunzione grossa per una scatola frutti: meglio farla in derivazione.'}
+    if(two&&n.t!=='Q')t+=' Sono 2 fili separati: non unirli mai tra loro.';
+    out.push(`<p>${wlab(o)}<br>${t}</p>`)});
+  if(n.t==='F')n.dev.forEach(d=>{let t;
+    if(d.k!=='cmd')t=`<b>${DEV[d.k].n}</b>: morsetto L = fase marrone, N = neutro blu, morsetto centrale = terra giallo‑verde.`;
+    else{const r=R.role[d.id];if(!r)t='<b>Comando luce</b>: scegli quale luce accende.';
+      else if(r.r==='int')t=`<b>Interruttore</b> (accende ${esc(r.g)}): sul morsetto comune (L) la fase marrone, sull'altro il ritorno nero verso la luce.`;
+      else if(r.r==='devA')t=`<b>Deviatore 1 di ${r.k}</b> (${esc(r.g)}): sul comune (L o C) la fase marrone; sui morsetti 1 e 2 le due navette grigie verso ${esc(nm(r.next))}.`;
+      else if(r.r==='inv')t=`<b>Invertitore</b> (${esc(r.g)}): una coppia di morsetti per le navette da ${esc(nm(r.prev))}, l'altra per quelle verso ${esc(nm(r.next))}. Segui lo schema stampato sul retro.`;
+      else t=`<b>Deviatore ${r.k===2?'2 di 2':'finale'}</b> (${esc(r.g)}): sui morsetti 1 e 2 le navette da ${esc(nm(r.prev))} (non importa quale va dove); sul comune il ritorno nero verso la luce.`}
+    out.push(`<p>${t}</p>`)});
+  if(n.t==='L')out.push('<p><b>Lampada</b>: fase = ritorno nero, neutro = blu, terra = giallo‑verde (obbligatoria se la lampada ha parti in metallo).</p>');
+  return out.join('')||'<p class="okmsg">Qui per ora non arriva nessun filo.</p>'}
 
-  // Copia le righe di una lista mantenendo i nomi ma azzerando gli importi,
-  // così le voci restano pronte da compilare nel mese nuovo.
-  function blankRows(list) {
-    return (list || []).map(function (it) { return { nome: it.nome, valore: "" }; });
-  }
+/* ---------- disegno ---------- */
+function draw(noPanel){R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="800" height="1000" fill="url(#g)"/>`;
+  S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
+    h+=`<g data-t="${t.id}"><line ${L} stroke="transparent" stroke-width="30"/><line ${L} class="tb${on?' on':''}"/><line ${L} class="tb2"/>`;
+    if(f.n){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;h+=`<circle cx="${mx}" cy="${my}" r="19" class="bd${f.ok?'':' bad'}"/><text x="${mx}" y="${my+7}" class="bt">${f.n}</text>`}h+='</g>'});
+  S.nodes.forEach(n=>{const s=sel?.n===n.id,p=pend===n.id;let g='';
+    if(n.t==='Q')g=`<rect x="-42" y="-30" width="84" height="60" rx="6" class="nq"/><text y="9" class="nqt">Q</text>`;
+    else if(n.t==='D')g=`<rect x="-26" y="-26" width="52" height="52" rx="3" class="nd"/><path d="M-26 -26L26 26M26 -26L-26 26" class="nx"/>`;
+    else if(n.t==='L')g=`<circle r="24" class="nl"/><path d="M-17 -17L17 17M17 -17L-17 17" class="nx"/>`;
+    else{const w=n.mod*28+12;let x=-w/2+6,m='';n.dev.forEach(d=>{const mw=DEV[d.k].m*28,r=R.role[d.id],sy=d.k==='cmd'?(r?RS[r.r]:'?'):DEV[d.k].s;
+        m+=`<rect x="${x+1.5}" y="-17" width="${mw-3}" height="34" rx="3" class="${d.k==='cmd'?'mc':'mp'}"/><text x="${x+mw/2}" y="5" class="mt">${sy}</text>`;x+=mw});
+      g=`<rect x="${-w/2}" y="-24" width="${w}" height="48" rx="7" class="nf"/>${m}`}
+    const hr=n.t==='F'?n.mod*14+22:48;
+    h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text></g>`});
+  if(!S.nodes.length)h+=`<text x="400" y="480" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
+  $('#cv').innerHTML=h;report();if(!noPanel)panel();save()}
 
-  // Un mese "ha dati" se c'è almeno uno stipendio o un importo inserito.
-  // Serve per ignorare i mesi vuoti creati in automatico all'apertura.
-  function hasData(m) {
-    if (!m) return false;
-    if (num(m.stip1) > 0 || num(m.stip2) > 0) return true;
-    return LISTS.some(function (k) {
-      return (m[k] || []).some(function (it) { return num(it.valore) > 0; });
-    });
-  }
+function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
+  const any=r.err.length+r.warn.length+r.info.length;
+  h+=`<div class="card"><h2 style="margin-top:0">Controlli</h2>${any?`<ul class="msgs">${li(r.err,'e')}${li(r.warn,'wn')}${li(r.info,'i')}</ul>`:'<p class="okmsg">Nessun problema trovato nello schema.</p>'}</div>`;
+  h+=`<div class="card"><h2 style="margin-top:0">Tubo per tubo</h2>${S.tubes.length?`<ul class="tubes">${S.tubes.map(t=>{const f=r.fill[t.id];return`<li><button class="tl" data-ht="${t.id}"><span>${esc(nm(t.a))} – ${esc(nm(t.b))}</span><span class="tag${f.ok?'':' bad'}">Ø${t.d} · ${f.n} fili</span></button>${wiresHTML(t.id)}</li>`}).join('')}</ul>`:'<p class="okmsg">Nessun tubo ancora: usa il tasto Tubo.</p>'}</div>`;
+  const ord={Q:0,D:1,F:2,L:3};const ns=S.nodes.slice().sort((a,b)=>ord[a.t]-ord[b.t]||a.name.localeCompare(b.name,'it',{numeric:true}));
+  h+=`<div class="card"><h2 style="margin-top:0">Scatola per scatola</h2>${ns.map(n=>`<div class="bx"><h4 class="bxh">${esc(n.name)} <span>${TN[n.t]}${n.t==='F'?' 50'+n.mod:''}</span></h4>${boxHTML(n.id)}</div>`).join('')||'<p class="okmsg">Niente da mostrare.</p>'}</div>`;
+  const mk=Object.entries(r.mat).sort((a,b)=>b[1].m-a[1].m),tk=Object.entries(r.tub);
+  h+=`<div class="card"><h2 style="margin-top:0">Materiale (stima)</h2>${mk.length?`<table><tbody>${mk.map(([k,v])=>`<tr><td>${chip(v.o)} filo ${esc(k)}</td><td class="n">${Math.ceil(v.m)} m</td></tr>`).join('')}${tk.map(([d,m])=>`<tr><td>Tubo corrugato Ø${d}</td><td class="n">${Math.ceil(m)} m</td></tr>`).join('')}</tbody></table><p class="small">Calcolata in linea d'aria sul foglio, +15% e 30 cm di scorta per scatola. Al banco compra almeno un 10–20% in più.</p>`:'<p class="okmsg">Disegna i tubi per avere la stima.</p>'}</div>`;
+  h+=`<div class="card"><h2 style="margin-top:0">Regole da non saltare</h2><ul class="rules">
+<li><b>Corrente staccata</b>: abbassa il generale e verifica con un tester che non ci sia tensione prima di toccare qualsiasi filo.</li>
+<li><b>Colori</b>: il blu solo per il neutro, il giallo‑verde solo per la terra. Fase marrone (o nero/grigio). Ritorni neri e navette grigie qui sono una scelta di comodo: tieni la stessa in tutta la casa e segna i fili con nastro o anellini numerati quando in un tubo ce n'è più di uno uguale.</li>
+<li><b>Sezioni</b>: luci 1,5 mm², prese 2,5 mm². Forno, piano a induzione, lavatrice, condizionatore vanno su linee dedicate, spesso più grosse: lì serve chi progetta l'impianto.</li>
+<li><b>Giunzioni solo nelle scatole</b>, mai dentro il tubo, con morsetti a leva o a vite. Lascia 15–20 cm di filo in ogni scatola.</li>
+<li><b>Cavi</b>: in tubo sottotraccia si usano unipolari tipo FS17 450/750 V.</li>
+<li><b>Tubo</b>: il diametro interno deve essere almeno 1,3 volte il fascio dei cavi (norma CEI 64‑8). Il conto qui è indicativo: se sei al limite, sali di misura. In pratica Ø20 per le scatole normali, Ø25 o più per le dorsali dal quadro.</li>
+<li><b>Presa e interruttore nella stessa scatola</b> vanno benissimo. Se sono su due magnetotermici diversi al quadro, non prendere la fase dell'interruttore dalla presa: ognuno usa la fase del suo circuito.</li>
+<li><b>La legge</b>: in Italia un impianto nuovo o modificato va fatto, o almeno controllato e firmato, da un'impresa abilitata (DM 37/2008), che rilascia la Dichiarazione di Conformità. Senza, rischi con assicurazione, vendita o affitto della casa. Questo foglio serve a capire e preparare il lavoro, non sostituisce il progetto.</li></ul></div>`;
+  $('#rep').innerHTML=h}
 
-  // Crea un mese nuovo ereditando dal mese con dati più recente prima di `key`.
-  // Solo le SPESE FISSE si riportano con i loro importi; tutte le altre
-  // categorie (stipendi, entrate, variabili, impreviste) restano come voci
-  // ma con importo vuoto. Gli obiettivi (risparmio, fondo, riserva) si mantengono.
-  function seedMonth(key) {
-    var prev = null;
-    Object.keys(store.months).forEach(function (k) {
-      if (k < key && hasData(store.months[k]) && (prev === null || k > prev)) prev = k;
-    });
-    if (!prev) return defaultMonthData();
-    var src = store.months[prev];
-    var m = defaultMonthData();
-    m.stip1 = "";
-    m.stip2 = "";
-    m.entrate = blankRows(src.entrate);
-    m.fisse = JSON.parse(JSON.stringify(src.fisse)); // spese fisse: nomi + importi
-    m.variabili = blankRows(src.variabili);
-    m.impreviste = blankRows(src.impreviste);
-    m.risparmio = src.risparmio;
-    m.fondo = src.fondo;
-    m.riserva = src.riserva;
-    return m;
-  }
+function panel(){const p=$('#sheet');if(!sel){p.hidden=true;return}let h='';
+  if(sel.t){const t=S.tubes.find(x=>x.id===sel.t);if(!t){sel=null;p.hidden=true;return}
+    h=`<div class="sh"><b>Tubo ${esc(nm(t.a))} – ${esc(nm(t.b))}</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+    <label>Diametro del tubo <select data-act="dia">${[16,20,25,32].map(d=>`<option value="${d}"${d==t.d?' selected':''}>Ø ${d} mm</option>`).join('')}</select></label>
+    <h4>Fili da infilare</h4>${wiresHTML(t.id)}<button class="del" data-act="deltube">Elimina questo tubo</button>`}
+  else{const n=N(sel.n);if(!n){sel=null;p.hidden=true;return}
+    h=`<div class="sh"><b>${TN[n.t]}</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div><label>Nome <input type="text" data-act="name" value="${esc(n.name)}" maxlength="20"></label>`;
+    if(n.t==='F'){const used=n.dev.reduce((s,d)=>s+DEV[d.k].m,0);
+      h+=`<label>Tipo di scatola <select data-act="mod">${[3,4,6].map(m=>`<option value="${m}"${m==n.mod?' selected':''}>50${m} · ${m} moduli</option>`).join('')}</select></label>
+      <div class="mods">Moduli usati: <b class="${used>n.mod?'bad':''}">${used} di ${n.mod}</b></div>
+      <ul class="devs">${n.dev.map(devRow).join('')}</ul>
+      <div class="addrow">${Object.keys(DEV).map(k=>`<button data-act="adddev" data-k="${k}">+ ${DEV[k].n}</button>`).join('')}</div>
+      <p class="small">Metti “Comando luce” e scegli la luce: se la stessa luce ha più comandi, decido io dove vanno deviatori e invertitori.</p>`}
+    if(n.t==='L'){const o=S.nodes.filter(x=>x.t==='L'&&x.id!==n.id);
+      h+=`<label>Si accende insieme a <select data-act="with"><option value="">nessuna, ha i suoi comandi</option>${o.map(x=>`<option value="${x.id}"${n.with===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`}
+    h+=`<h4>Cosa fare qui dentro</h4><div class="bx">${boxHTML(n.id)}</div><button class="del" data-act="delnode">Elimina ${esc(n.name)}</button>`}
+  p.innerHTML=h;p.hidden=false}
+function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
+  if(d.k==='cmd'){const ls=S.nodes.filter(n=>n.t==='L');x+=`<select data-act="light" data-d="${d.id}" aria-label="Luce comandata"><option value="">scegli la luce…</option>${ls.map(l=>`<option value="${l.id}"${d.l===l.id?' selected':''}>accende ${esc(l.name)}</option>`).join('')}</select>`;
+    const r=R.role[d.id];if(r)x+=`<em>→ qui va un ${RN[r.r]}${r.k>1?` (${r.i+1}° di ${r.k} comandi)`:''}</em>`}
+  return x+`<button class="rm" data-act="rmdev" data-d="${d.id}" aria-label="Togli">×</button></li>`}
 
-  var store = load();
-  var currentMonth = ymNow();
-  var seededAtInit = false;
-  if (!store.months[currentMonth]) {
-    // mese mai aperto: crealo ereditando dal mese con dati più recente
-    store.months[currentMonth] = seedMonth(currentMonth);
-    seededAtInit = hasData(store.months[currentMonth]);
-  } else if (!hasData(store.months[currentMonth])) {
-    // mese già presente ma vuoto (es. creato in automatico dal mese scorso):
-    // riportaci le spese fisse dal mese con dati più recente
-    var seeded = seedMonth(currentMonth);
-    if (hasData(seeded)) { store.months[currentMonth] = seeded; seededAtInit = true; }
-  }
-
-  var $ = function (id) { return document.getElementById(id); };
-  var monthInput = $("month");
-  monthInput.value = currentMonth;
-
-  // ---- Persistenza ----
-  function load() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && parsed.months) {
-          Object.keys(parsed.months).forEach(function (k) {
-            parsed.months[k] = normalize(parsed.months[k]);
-          });
-          return parsed;
-        }
-      }
-    } catch (e) { /* ignora */ }
-    return { months: {} };
-  }
-  function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      flashSaved("✓ Salvato automaticamente sul dispositivo");
-    } catch (e) { /* ignora */ }
-  }
-  var savedTimer;
-  function flashSaved(msg) {
-    var tag = $("saved-tag");
-    tag.textContent = msg;
-    clearTimeout(savedTimer);
-    savedTimer = setTimeout(function () { tag.textContent = ""; }, 1800);
-  }
-
-  function data() { return store.months[currentMonth]; }
-
-  // ---- Helpers ----
-  function ymNow() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-  }
-  function num(v) {
-    var n = parseFloat(String(v).replace(",", "."));
-    return isFinite(n) ? n : 0;
-  }
-  function fmt(n) {
-    return n.toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
-  }
-  function sumList(m, listKey) {
-    return m[listKey].reduce(function (acc, it) { return acc + num(it.valore); }, 0);
-  }
-  function prevMonthKey(ym) {
-    var p = ym.split("-");
-    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 2, 1);
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-  }
-  function monthLabel(ym) {
-    var p = ym.split("-");
-    var mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-    return mesi[parseInt(p[1], 10) - 1] + " '" + p[0].slice(2);
-  }
-  function daysInMonth(ym) {
-    var p = ym.split("-");
-    return new Date(parseInt(p[0], 10), parseInt(p[1], 10), 0).getDate();
-  }
-
-  // Calcolo centrale per un mese
-  function compute(m) {
-    var entrate = num(m.stip1) + num(m.stip2) + sumList(m, "entrate");
-    var fisse = sumList(m, "fisse");
-    var variabili = sumList(m, "variabili");
-    var impreviste = sumList(m, "impreviste");
-    var risparmio = num(m.risparmio);
-    var fondo = num(m.fondo);
-    var pct = num(m.riserva);
-    var riserva = entrate * pct / 100;
-    var disponibile = entrate - fisse - variabili - impreviste - fondo - risparmio - riserva;
-    return {
-      entrate: entrate, fisse: fisse, variabili: variabili, impreviste: impreviste,
-      risparmio: risparmio, fondo: fondo, pct: pct, riserva: riserva,
-      spese: fisse + variabili + impreviste, disponibile: disponibile
-    };
-  }
-
-  // ---- Righe dinamiche ----
-  function makeRow(item, listKey, idx) {
-    var row = document.createElement("div");
-    row.className = "row";
-
-    var nome = document.createElement("input");
-    nome.type = "text";
-    nome.placeholder = "Voce";
-    nome.value = item.nome || "";
-    nome.addEventListener("input", function () {
-      data()[listKey][idx].nome = nome.value;
-      saveDebounced();
-    });
-
-    var val = document.createElement("input");
-    val.type = "number";
-    val.inputMode = "decimal";
-    val.step = "0.01";
-    val.placeholder = "0";
-    val.value = item.valore || "";
-    val.addEventListener("input", function () {
-      data()[listKey][idx].valore = val.value;
-      saveDebounced();
-      recalc();
-    });
-
-    var del = document.createElement("button");
-    del.className = "del";
-    del.innerHTML = "&times;";
-    del.title = "Rimuovi voce";
-    del.addEventListener("click", function () {
-      data()[listKey].splice(idx, 1);
-      save();
-      renderAll();
-      recalc();
-    });
-
-    row.appendChild(nome);
-    row.appendChild(val);
-    row.appendChild(del);
-    return row;
-  }
-
-  function renderList(listKey, containerId) {
-    var container = $(containerId);
-    container.innerHTML = "";
-    data()[listKey].forEach(function (item, idx) {
-      container.appendChild(makeRow(item, listKey, idx));
-    });
-  }
-
-  function renderAll() {
-    var d = data();
-    $("stip1").value = d.stip1 || "";
-    $("stip2").value = d.stip2 || "";
-    $("risparmio").value = d.risparmio || "";
-    $("fondo").value = d.fondo || "";
-    $("riserva").value = d.riserva || "";
-    renderList("entrate", "entrate-extra");
-    renderList("fisse", "fisse-list");
-    renderList("variabili", "variabili-list");
-    renderList("impreviste", "impreviste-list");
-  }
-
-  // ---- Calcolo + render risultato ----
-  function recalc() {
-    var r = compute(data());
-
-    $("tot-entrate").textContent = fmt(r.entrate);
-    $("tot-fisse").textContent = fmt(r.fisse);
-    $("tot-variabili").textContent = fmt(r.variabili);
-    $("tot-impreviste").textContent = fmt(r.impreviste);
-
-    var amountEl = $("disponibile");
-    amountEl.textContent = fmt(r.disponibile);
-    amountEl.classList.toggle("pos", r.disponibile >= 0);
-    amountEl.classList.toggle("neg", r.disponibile < 0);
-
-    var bd = $("breakdown");
-    bd.innerHTML = "";
-    bd.appendChild(bdRow("Entrate totali", fmt(r.entrate), "plus"));
-    bd.appendChild(bdRow("Spese fisse", "− " + fmt(r.fisse), "minus"));
-    bd.appendChild(bdRow("Spese variabili", "− " + fmt(r.variabili), "minus"));
-    if (r.impreviste > 0) bd.appendChild(bdRow("Spese impreviste", "− " + fmt(r.impreviste), "minus"));
-    bd.appendChild(bdRow("Obiettivo risparmio", "− " + fmt(r.risparmio), "minus"));
-    if (r.fondo > 0) bd.appendChild(bdRow("Fondo imprevisti", "− " + fmt(r.fondo), "set"));
-    bd.appendChild(bdRow("Riserva conti (" + (r.pct || 0) + "%)", "− " + fmt(r.riserva), "minus"));
-    bd.appendChild(bdRow("Disponibile per altre spese", fmt(r.disponibile), "total"));
-
-    var warnBox = $("warn-box");
-    warnBox.innerHTML = "";
-    if (r.entrate === 0) {
-      warnBox.appendChild(warn("Inserisci le tue entrate per calcolare il budget."));
-    } else if (r.disponibile < 0) {
-      warnBox.appendChild(warn("⚠️ Sei in negativo di " + fmt(Math.abs(r.disponibile)) +
-        ". Le spese e gli obiettivi superano le entrate del mese."));
-    } else {
-      var perGiorno = r.disponibile / daysInMonth(currentMonth);
-      warnBox.appendChild(warn("≈ " + fmt(perGiorno) + " al giorno per il resto delle spese."));
-    }
-  }
-
-  function bdRow(k, v, cls) {
-    var row = document.createElement("div");
-    row.className = "bd-row" + (cls ? " " + cls : "");
-    var kEl = document.createElement("span"); kEl.className = "k"; kEl.textContent = k;
-    var vEl = document.createElement("span"); vEl.className = "v"; vEl.textContent = v;
-    row.appendChild(kEl); row.appendChild(vEl);
-    return row;
-  }
-  function warn(msg) {
-    var d = document.createElement("div");
-    d.className = "warn";
-    d.textContent = msg;
-    return d;
-  }
-
-  // ---- Storico ----
-  function sortedMonthKeys() {
-    return Object.keys(store.months).sort();
-  }
-
-  function renderStorico() {
-    var keys = sortedMonthKeys();
-
-    // Statistiche
-    var totDisp = 0, conti = 0, fondoAcc = 0;
-    keys.forEach(function (k) {
-      var r = compute(store.months[k]);
-      // considera "registrato" un mese con almeno qualche dato
-      if (r.entrate > 0 || r.spese > 0) {
-        totDisp += r.disponibile; conti++;
-      }
-      fondoAcc += r.fondo - r.impreviste; // accantonato meno imprevisti effettivi
-    });
-    $("st-mesi").textContent = conti;
-    $("st-media").textContent = conti ? fmt(totDisp / conti) : "0 €";
-    var fondoEl = $("st-fondo");
-    fondoEl.textContent = fmt(fondoAcc);
-    fondoEl.classList.toggle("green", fondoAcc >= 0);
-
-    // Grafico (ultimi 12 mesi con dati)
-    var withData = keys.filter(function (k) {
-      var r = compute(store.months[k]);
-      return r.entrate > 0 || r.spese > 0;
-    }).slice(-12);
-
-    var chart = $("chart");
-    chart.innerHTML = "";
-    if (!withData.length) {
-      chart.innerHTML = '<div class="empty" style="width:100%">Nessun dato ancora. Compila qualche mese nella scheda “Mese”.</div>';
-    } else {
-      var vals = withData.map(function (k) { return compute(store.months[k]).disponibile; });
-      var maxAbs = Math.max.apply(null, vals.map(Math.abs).concat([1]));
-      withData.forEach(function (k, i) {
-        var v = vals[i];
-        var h = Math.max(3, Math.round(Math.abs(v) / maxAbs * 120));
-        var wrap = document.createElement("div");
-        wrap.className = "bar-wrap";
-        var bar = document.createElement("div");
-        bar.className = "bar" + (v < 0 ? " neg" : "");
-        bar.style.height = h + "px";
-        bar.title = monthLabel(k) + ": " + fmt(v);
-        var lbl = document.createElement("div");
-        lbl.className = "bar-label";
-        lbl.textContent = monthLabel(k);
-        wrap.appendChild(bar);
-        wrap.appendChild(lbl);
-        chart.appendChild(wrap);
-      });
-    }
-
-    // Tabella
-    var wrap = $("hist-wrap");
-    if (!keys.length) {
-      wrap.innerHTML = '<div class="empty">Ancora nessun mese registrato.</div>';
-      return;
-    }
-    var rows = keys.slice().reverse().map(function (k) {
-      var r = compute(store.months[k]);
-      var cls = r.disponibile >= 0 ? "pos" : "neg";
-      return '<tr data-month="' + k + '">' +
-        '<td>' + monthLabel(k) + '</td>' +
-        '<td>' + fmt(r.entrate) + '</td>' +
-        '<td>' + fmt(r.spese) + '</td>' +
-        '<td class="' + cls + '">' + fmt(r.disponibile) + '</td>' +
-      '</tr>';
-    }).join("");
-    wrap.innerHTML =
-      '<table class="hist-table"><thead><tr>' +
-      '<th>Mese</th><th>Entrate</th><th>Spese</th><th>Disponibile</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table>';
-
-    // click su riga → apri quel mese
-    wrap.querySelectorAll("tbody tr").forEach(function (tr) {
-      tr.addEventListener("click", function () {
-        currentMonth = tr.getAttribute("data-month");
-        monthInput.value = currentMonth;
-        renderAll();
-        recalc();
-        switchTab("mese");
-      });
-    });
-  }
-
-  // ---- Tabs ----
-  function switchTab(name) {
-    $("tab-mese").classList.toggle("active", name === "mese");
-    $("tab-storico").classList.toggle("active", name === "storico");
-    $("view-mese").classList.toggle("hidden", name !== "mese");
-    $("view-storico").classList.toggle("hidden", name !== "storico");
-    if (name === "storico") renderStorico();
-    window.scrollTo(0, 0);
-  }
-
-  // ---- Save debounce ----
-  var saveTimer;
-  function saveDebounced() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(save, 350);
-  }
-
-  // ---- Eventi ----
-  $("stip1").addEventListener("input", function (e) { data().stip1 = e.target.value; saveDebounced(); recalc(); });
-  $("stip2").addEventListener("input", function (e) { data().stip2 = e.target.value; saveDebounced(); recalc(); });
-  $("risparmio").addEventListener("input", function (e) { data().risparmio = e.target.value; saveDebounced(); recalc(); });
-  $("fondo").addEventListener("input", function (e) { data().fondo = e.target.value; saveDebounced(); recalc(); });
-  $("riserva").addEventListener("input", function (e) { data().riserva = e.target.value; saveDebounced(); recalc(); });
-
-  document.querySelectorAll("[data-add]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var key = btn.getAttribute("data-add");
-      data()[key].push({ nome: "", valore: "" });
-      save();
-      renderAll();
-      var containerId = key === "entrate" ? "entrate-extra" : key + "-list";
-      var inputs = $(containerId).querySelectorAll('input[type="text"]');
-      if (inputs.length) inputs[inputs.length - 1].focus();
-    });
-  });
-
-  document.querySelectorAll("[data-tab]").forEach(function (btn) {
-    btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
-  });
-
-  monthInput.addEventListener("change", function () {
-    currentMonth = monthInput.value || ymNow();
-    if (!store.months[currentMonth]) store.months[currentMonth] = seedMonth(currentMonth);
-    save();
-    renderAll();
-    recalc();
-  });
-
-  $("copy-prev").addEventListener("click", function () {
-    var pk = prevMonthKey(currentMonth);
-    var prev = store.months[pk];
-    if (!prev) { flashSaved("Nessun dato nel mese precedente"); return; }
-    if (!confirm("Copiare spese fisse, variabili e obiettivi da " + monthLabel(pk) + "? (le voci attuali verranno sostituite)")) return;
-    var d = data();
-    d.fisse = JSON.parse(JSON.stringify(prev.fisse));
-    d.variabili = JSON.parse(JSON.stringify(prev.variabili));
-    d.risparmio = prev.risparmio;
-    d.fondo = prev.fondo;
-    d.riserva = prev.riserva;
-    save();
-    renderAll();
-    recalc();
-    flashSaved("✓ Copiato da " + monthLabel(pk));
-  });
-
-  $("reset-month").addEventListener("click", function () {
-    if (confirm("Svuotare tutti i dati di questo mese?")) {
-      store.months[currentMonth] = defaultMonthData();
-      save();
-      renderAll();
-      recalc();
-    }
-  });
-
-  $("copy-summary").addEventListener("click", function () {
-    var r = compute(data());
-    var txt =
-      "Portafoglio — " + currentMonth + "\n" +
-      "Entrate: " + fmt(r.entrate) + "\n" +
-      "Spese fisse: " + fmt(r.fisse) + "\n" +
-      "Spese variabili: " + fmt(r.variabili) + "\n" +
-      "Spese impreviste: " + fmt(r.impreviste) + "\n" +
-      "Obiettivo risparmio: " + fmt(r.risparmio) + "\n" +
-      "Fondo imprevisti: " + fmt(r.fondo) + "\n" +
-      "Riserva " + (r.pct || 0) + "%: " + fmt(r.riserva) + "\n" +
-      "→ Disponibile: " + fmt(r.disponibile);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(
-        function () { flashSaved("✓ Riepilogo copiato"); },
-        function () { alert(txt); }
-      );
-    } else {
-      alert(txt);
-    }
-  });
-
-  // ---- Backup ----
-  $("export-data").addEventListener("click", function () {
-    var blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "portafoglio-backup-" + ymNow() + ".json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    flashSaved("✓ Backup esportato");
-  });
-
-  $("import-data").addEventListener("click", function () { $("import-file").click(); });
-  $("import-file").addEventListener("change", function (e) {
-    var file = e.target.files && e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(reader.result);
-        if (!parsed || !parsed.months) throw new Error("formato non valido");
-        if (!confirm("Importare questo backup? Sostituirà tutti i dati attuali.")) return;
-        Object.keys(parsed.months).forEach(function (k) {
-          parsed.months[k] = normalize(parsed.months[k]);
-        });
-        store = parsed;
-        if (!store.months[currentMonth]) store.months[currentMonth] = defaultMonthData();
-        save();
-        renderAll();
-        recalc();
-        flashSaved("✓ Backup importato");
-      } catch (err) {
-        alert("File non valido: " + err.message);
-      } finally {
-        $("import-file").value = "";
-      }
-    };
-    reader.readAsText(file);
-  });
-
-  // ---- Avvio ----
-  renderAll();
-  recalc();
-  if (seededAtInit) save(); // rende durevole il travaso delle spese fisse nel mese nuovo
-})();
+/* ---------- interazione ---------- */
+const sv=$('#cv');
+function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+const sn=v=>Math.round(v/20)*20,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function setMode(m){mode=m;pend=null;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]}
+sv.addEventListener('pointerdown',e=>{const p=pt(e),gn=e.target.closest('[data-n]'),gt=e.target.closest('[data-t]');hi=null;
+  if(mode==='tube'){if(!gn){toast('Tocca una scatola');return}const id=gn.dataset.n;
+    if(!pend){pend=id;draw(true);toast('Ora tocca la seconda');return}
+    if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
+    pend=null;draw(true);return}
+  if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
+    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,760),y:cl(sn(p.y),40,960),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
+  if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false};sv.setPointerCapture(e.pointerId)}
+  else if(gt){sel={t:gt.dataset.t};draw()}else if(sel){sel=null;draw()}});
+sv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
+  if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,760),ny=cl(sn(p.y-drag.dy),40,960);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true)}});
+const end=()=>{if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()};
+sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',()=>{drag=null});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+const sh=$('#sheet');
+sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='close'){sel=null;draw();return}
+  if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);sel=null;draw();return}
+  const n=sel?.n&&N(sel.n);if(!n)return;
+  if(a==='adddev'){snap();const k=b.dataset.k,d={id:uid(),k};if(k==='cmd'){const l=S.nodes.find(x=>x.t==='L');d.l=l?l.id:null}n.dev.push(d);draw()}
+  if(a==='rmdev'){snap();n.dev=n.dev.filter(d=>d.id!==b.dataset.d);draw()}
+  if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
+    S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});sel=null;draw()}});
+sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name')return;snap();
+  if(a==='dia'){const t=S.tubes.find(x=>x.id===sel.t);if(t)t.d=+v}
+  else{const n=N(sel.n);if(!n)return;if(a==='mod')n.mod=+v;if(a==='with')n.with=v||null;if(a==='light'){const d=n.dev.find(x=>x.id===e.target.dataset.d);if(d)d.l=v||null}}
+  draw()});
+sh.addEventListener('input',e=>{if(e.target.dataset.act!=='name')return;const n=N(sel.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}});
+sh.addEventListener('focusin',e=>{if(e.target.dataset.act==='name')snap()});
+$('#rep').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
+$('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
+$('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
+$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}S=JSON.parse(j);sel=null;pend=null;sync();draw()});
+$('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
+$('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
+  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
+function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
+S=load();sync();setMode('sel');draw();
+}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
