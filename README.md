@@ -1,50 +1,23 @@
-# 💰 Portafoglio — Tracciatore Spese
+# Schema Fili Impianto
 
-Piccola app (una sola pagina, nessuna dipendenza) per capire **quanto puoi davvero spendere ogni mese**.
+PWA statica (una pagina, nessuna dipendenza, funziona offline) per disegnare scatole e tubi corrugati di un impianto elettrico e capire **quali fili infilare e come collegarli**.
 
-## Come funziona
+> Questo repository ospitava in precedenza un tracciatore spese; l'app è stata sostituita mantenendo lo stesso link.
 
-Ogni mese inserisci:
+## File
 
-- **Entrate** — Stipendio 1, Stipendio 2 e quante altre voci vuoi
-- **Spese fisse** — Mutuo, Finanziamento, ecc. (voci libere, aggiungibili/rimovibili)
-- **Spese variabili** — Bollette, ecc. (voci libere)
-- **Spese impreviste** — manutenzione auto, dentista, riparazioni… (voci libere)
-- **Obiettivo risparmio** — es. 1000 €
-- **Fondo imprevisti** — accantonamento mensile per i futuri imprevisti (opzionale)
-- **Riserva sui conti** — percentuale delle entrate che deve sempre restare sui conti (default 5%), **oltre** all'obiettivo risparmio
-
-Il risultato mostra quanto resta **per le altre spese** (mangiare, svago, ecc.):
-
-```
-Disponibile = Entrate − Spese fisse − Spese variabili − Spese impreviste − Fondo imprevisti − Obiettivo risparmio − (5% delle entrate)
-```
-
-### Esempio
-
-| Voce | Importo |
-|---|---|
-| Stipendio 1 | 1.800 € |
-| Stipendio 2 | 2.000 € |
-| Spese fisse | 1.000 € |
-| Spese variabili | 720 € |
-| Obiettivo risparmio | 1.000 € |
-| Riserva 5% (di 3.800 €) | 190 € |
-| **Disponibile** | **890 €** |
-
-## Caratteristiche
-
-- ✅ Voci di spesa illimitate e personalizzabili (fisse, variabili, impreviste)
-- ✅ Fondo imprevisti con saldo accumulato (accantonamenti − spese impreviste)
-- ✅ Dati separati per ogni mese
-- ✅ **Storico** con statistiche, grafico dell'andamento e dettaglio mese per mese
-- ✅ Copia spese e obiettivi dal mese precedente
-- ✅ Backup ed eventuale ripristino dei dati in un file JSON
-- ✅ Salvataggio automatico sul dispositivo (`localStorage`, nessun server)
-- ✅ Stima della spesa giornaliera disponibile
-- ✅ Copia rapida del riepilogo
-- ✅ Funziona anche offline
+- `index.html` — l'app completa (HTML + CSS + JS in un unico file)
+- `manifest.webmanifest` — manifest PWA (percorsi relativi `./`)
+- `sw.js` — service worker (cache `schema-fili-v1`) per l'uso offline
+- `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` — icone
+- `.nojekyll` — serve i file così come sono su GitHub Pages
 
 ## Uso
 
-Apri `index.html` in un browser. Tutto qui — nessuna installazione.
+Apri `index.html` in un browser, oppure visita il sito pubblicato. I dati sono salvati
+localmente nel browser (`localStorage`, chiave `impianto-fili-v1`): nessun server.
+
+## Aggiornamenti
+
+Ad ogni modifica di `index.html`, incrementa la versione nel service worker
+(`schema-fili-v1` → `v2` …) così i dispositivi scaricano la nuova versione.
