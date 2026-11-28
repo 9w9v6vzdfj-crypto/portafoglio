@@ -117,6 +117,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .small{font-size:13px;color:var(--mut)}
+.help h4{margin:16px 0 6px}
+.steps{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px}
+.legend{display:grid;gap:12px;margin:8px 0 2px}
+.lg{display:flex;align-items:center;gap:14px;font-size:14px}
+.lg svg{width:48px;height:40px;flex:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -139,12 +144,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
       <div class="opts">
         <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
         <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
-        <button class="btn" id="rooms">🏠 Stanze</button>
-        <button class="btn" id="undo">Annulla</button>
-        <button class="btn" id="ex">Esempio</button>
-        <button class="btn" id="clr">Svuota</button>
+        <button class="btn" id="rooms" title="Pianifica le stanze della casa">🏠 Stanze</button>
+        <button class="btn" id="help" title="Guida: come disegnare, muoversi e pianificare">❓ Guida</button>
+        <button class="btn" id="undo" title="Annulla l'ultima modifica">↶ Annulla</button>
+        <button class="btn" id="redo" title="Rifai la modifica annullata">↷ Rifai</button>
+        <button class="btn" id="ex" title="Carica lo schema d'esempio">Esempio</button>
+        <button class="btn" id="clr" title="Svuota il foglio">Svuota</button>
       </div>
-      <p class="small">Pizzica con due dita (o rotellina del mouse) per <b>zoomare</b>, trascina il foglio vuoto per spostarti: c'è spazio per l'impianto di tutta la casa. Con <b>🏠 Stanze</b> imposti i locali e le esigenze del cliente e l'app ti propone la predisposizione e lo schema. Parte già con un esempio e il lavoro si salva su questo dispositivo.</p>
+      <p class="small">Il lavoro si salva su questo dispositivo. Tocca <b>❓ Guida</b> per come disegnare, muoverti sul foglio e pianificare le stanze.</p>
     </div>
     <div id="rep" aria-live="polite"></div>
   </div>
@@ -163,7 +170,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina per spostare. Tocca una scatola o un tubo per aprirlo.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
+const HINT={sel:'Tocca un elemento per aprirlo, trascinalo per spostarlo. Trascina il foglio vuoto per spostarti, due dita o rotellina per lo zoom.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -183,7 +190,8 @@ const ROOMT={
 };
 const LVN={1:'Livello 1 · base',2:'Livello 2 · standard',3:'Livello 3 · domotico'};
 const dotOf=(type,lv)=>{const t=ROOMT[type]||ROOMT.altro,i=cl((lv||2)-1,0,2);return{p:t.p[i],l:t.l[i],c:t.c[i]}};
-let S,hist=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
+let S,hist=[],redo=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
+const HELPKEY='impianto-fili-help1';
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
 const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
@@ -199,7 +207,7 @@ function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   s.rooms=[];return s}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes)){if(!Array.isArray(j.rooms))j.rooms=[];return j}}catch(e){}return example()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();redo.length=0}
 const N=id=>S.nodes.find(n=>n.id===id);
 const nm=id=>{const n=N(id);return n?n.name:'?'};
 const uid=()=>'x'+(S.seq++);
@@ -419,6 +427,33 @@ function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🏠 Stanze d
   if(S.rooms.length)h+=`<button class="genbtn" data-act="genall">⚡ Genera lo schema di tutte le stanze</button><p class="small">Crea quadro, scatole, punti luce e tubi suggeriti in base a tipo, livello ed esigenze. Poi sposti e sistemi a mano. Sostituisce il disegno attuale (si può annullare).</p>`;
   p.innerHTML=h;p.hidden=false}
 
+/* ---------- guida ---------- */
+function openHelp(){const p=$('#sheet');
+  const items=[
+   {vb:'-50 -40 100 80',g:'<rect x="-42" y="-30" width="84" height="60" rx="6" class="nq"/><text y="9" class="nqt">Q</text>',t:'<b>Quadro</b> — da qui parte la linea (contatore / centralino).'},
+   {vb:'-34 -34 68 68',g:'<rect x="-26" y="-26" width="52" height="52" rx="3" class="nd"/><path d="M-26 -26L26 26M26 -26L-26 26" class="nx"/>',t:'<b>Scatola di derivazione</b> — dove i tubi si dividono e si fanno le giunzioni.'},
+   {vb:'-54 -28 108 56',g:'<rect x="-44" y="-24" width="88" height="48" rx="7" class="nf"/><rect x="-40" y="-17" width="25" height="34" rx="3" class="mp"/><text x="-27.5" y="5" class="mt">P</text><rect x="-14" y="-17" width="25" height="34" rx="3" class="mc"/><text x="-1.5" y="5" class="mt">I</text>',t:'<b>Scatola frutti</b> (503/504/506) — tiene prese (P / B / SCH) e comandi (I).'},
+   {vb:'-30 -30 60 60',g:'<circle r="24" class="nl"/><path d="M-17 -17L17 17M17 -17L-17 17" class="nx"/>',t:'<b>Punto luce</b> — lampada a soffitto o parete.'},
+   {vb:'-22 -22 44 44',g:'<circle r="19" class="bd"/><text y="7" class="bt">3</text>',t:'<b>Numero sul tubo</b> — quanti fili passano in quel tubo (diventa rosso se è troppo pieno).'},
+   {vb:'0 0 48 20',g:'<line x1="4" y1="10" x2="44" y2="10" class="tb"/><line x1="4" y1="10" x2="44" y2="10" class="tb2"/>',t:'<b>Tubo corrugato</b> — il percorso dei fili nel muro.'}
+  ];
+  const h=`<div class="sh"><b>❓ Guida rapida</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div><div class="help">
+  <h4>Disegnare l'impianto</h4>
+  <ol class="steps"><li>Scegli uno strumento in alto (Quadro, Scatola, Punto luce…) e <b>tocca il foglio</b> dove vuoi metterlo.</li>
+  <li>Con <b>Tubo</b> tocca prima una scatola e poi un'altra: nasce il tubo che le collega.</li>
+  <li>Con <b>Sposta / apri</b> tocca un elemento per aprirlo (prese, comandi, diametro…) o trascinalo per spostarlo.</li></ol>
+  <h4>Muoversi sul foglio</h4>
+  <ul class="steps"><li><b>Zoom</b>: pizzica con due dita, rotellina del mouse, o i tasti + / −.</li>
+  <li><b>Spostati</b>: trascina un punto vuoto del foglio. Il tasto <b>⤢</b> inquadra tutto.</li></ul>
+  <h4>Pianificare con le 🏠 Stanze</h4>
+  <ul class="steps"><li>Apri <b>🏠 Stanze</b> e aggiungi i locali, oppure disegnane il contorno con lo strumento <b>Stanza</b>.</li>
+  <li>Per ognuno scegli <b>livello</b> ed esigenze: l'app propone prese, luci e comandi (norma CEI 64‑8).</li>
+  <li><b>Genera schema</b> mette tutto sul foglio; poi trascini la stanza dalla linguetta col nome e la allarghi dagli angoli.</li></ul>
+  <h4>Legenda dei simboli</h4>
+  <div class="legend">${items.map(it=>`<div class="lg"><svg viewBox="${it.vb}">${it.g}</svg><span>${it.t}</span></div>`).join('')}</div>
+  <button class="genbtn" data-act="close">Ho capito</button></div>`;
+  p.innerHTML=h;p.hidden=false}
+
 /* ---------- interazione ---------- */
 const sv=$('#cv');
 function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
@@ -503,7 +538,7 @@ sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.
 $('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
 $('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
 $('#zfit').addEventListener('click',fitView);
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.mode)setMode(b.dataset.mode)});
 const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){sel=null;draw();return}
@@ -536,12 +571,15 @@ $('#rep').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(
 $('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
 $('#rooms').addEventListener('click',()=>{sel=null;openRooms()});
-$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
+$('#help').addEventListener('click',()=>{sel=null;openHelp()});
+$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
+$('#redo').addEventListener('click',()=>{const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
   snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
 function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
 S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
+try{if(!localStorage.getItem(HELPKEY)){openHelp();localStorage.setItem(HELPKEY,'1')}}catch(e){}
 }
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
