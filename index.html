@@ -43,6 +43,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .zoomc button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:700 22px "Archivo",sans-serif;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0003;display:flex;align-items:center;justify-content:center}
 .zoomc button:active{background:var(--bg)}
 .zoomc button svg{width:20px;height:20px}
+.ctl{position:absolute;left:10px;bottom:10px;display:none;gap:6px;z-index:2}
+.ctl button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:700 24px "Archivo",sans-serif;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0003;display:flex;align-items:center;justify-content:center}
+.ctl button:active{background:var(--bg)}
+/* schermo intero (modalità disegno a tutto schermo) */
+body.focus{overflow:hidden}
+body.focus .tools{position:fixed;left:0;right:0;top:0;z-index:70;margin:0;padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-left)) 8px;background:var(--bg);box-shadow:0 2px 12px #0004;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.focus .tools button{flex:none}
+body.focus .sheetwrap{position:fixed;left:0;right:0;bottom:0;top:calc(58px + env(safe-area-inset-top));z-index:60;border-radius:0;border:0;border-top:1px solid var(--line)}
+body.focus #cv{aspect-ratio:auto;height:100%}
+body.focus .ctl{display:flex}
 .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:15px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 .opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
@@ -140,7 +150,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
         <button data-mode="room" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
       </div>
       <p class="hint" id="hint"></p>
-      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div></div>
       <div class="opts">
         <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
         <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
@@ -170,7 +180,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Tocca un elemento per aprirlo, trascinalo per spostarlo. Trascina il foglio vuoto per spostarti, due dita o rotellina per lo zoom.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
+const HINT={sel:'Trascina il foglio (anche sopra una stanza) per spostarti; due dita o rotellina per lo zoom. Tocca un elemento per aprirlo, trascina un nodo per spostarlo, una stanza dalla linguetta col nome.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -459,21 +469,27 @@ const sv=$('#cv');
 function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
 const sn=v=>Math.round(v/20)*20,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const MX=WORLD.w-40,MY=WORLD.h-40;
-/* --- vista: zoom e spostamento dentro il foglio grande --- */
-function applyView(){view.w=cl(view.w,MINW,WORLD.w);view.h=view.w*VR;const mg=160;
+/* --- vista: zoom e spostamento dentro il foglio grande ---
+   l'altezza della vista segue la forma reale del riquadro (così funziona
+   anche a schermo intero, in verticale o orizzontale) --- */
+function curAR(){const r=sv.getBoundingClientRect();return(r.width>0&&r.height>0)?r.height/r.width:VR}
+function applyView(){view.w=cl(view.w,MINW,WORLD.w);view.h=view.w*curAR();const mg=160;
   view.x=view.w>=WORLD.w?(WORLD.w-view.w)/2:cl(view.x,-mg,WORLD.w-view.w+mg);
   view.y=view.h>=WORLD.h?(WORLD.h-view.h)/2:cl(view.y,-mg,WORLD.h-view.h+mg);
   sv.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
   if(S){S.view={x:view.x,y:view.y,w:view.w,h:view.h};clearTimeout(svT);svT=setTimeout(save,350)}}
-function zoomAt(sx,sy,f){const r=sv.getBoundingClientRect();if(!r.width)return;
+function zoomAt(sx,sy,f){const r=sv.getBoundingClientRect();if(!r.width)return;const ar=r.height/r.width;
   const wx=view.x+(sx-r.left)/r.width*view.w,wy=view.y+(sy-r.top)/r.height*view.h;
-  view.w=cl(view.w*f,MINW,WORLD.w);view.h=view.w*VR;
+  view.w=cl(view.w*f,MINW,WORLD.w);view.h=view.w*ar;
   view.x=wx-(sx-r.left)/r.width*view.w;view.y=wy-(sy-r.top)/r.height*view.h;applyView()}
 function panScreen(dx,dy){const r=sv.getBoundingClientRect();if(!r.width)return;
   view.x-=dx*view.w/r.width;view.y-=dy*view.h/r.height;applyView()}
-function fitView(){const ns=S.nodes;if(!ns.length){view={x:0,y:0,w:800,h:800*VR};return applyView()}
-  let a=1e9,b=1e9,c=-1e9,d=-1e9;ns.forEach(n=>{a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x);d=Math.max(d,n.y)});
-  const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/VR),MINW,WORLD.w),hh=w*VR;
+function fitView(){const ar=curAR();const pts=[];
+  S.nodes.forEach(n=>pts.push([n.x,n.y]));
+  S.rooms.forEach(r=>{pts.push([r.x,r.y]);pts.push([r.x+r.w,r.y+r.h])});
+  if(!pts.length){view={x:0,y:0,w:800,h:800*ar};return applyView()}
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});
+  const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/ar),MINW,WORLD.w),hh=w*ar;
   view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
 function setMode(m){mode=m;pend=null;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]}
 sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}
@@ -495,8 +511,8 @@ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catc
   else if(grg){startMove(grg.dataset.r)}
   else if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false}}
   else if(gt){sel={t:gt.dataset.t};draw()}
-  else if(gr){startMove(gr.dataset.r)}
-  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false}}});
+  /* corpo di una stanza o spazio vuoto: trascina = sposta la vista; tocco = seleziona la stanza */
+  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null}}});
 sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pointers.size<2)pinch=null;
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
@@ -525,7 +541,7 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     const r=addRoom('altro',rc);sel={r:r.id};setMode('sel');draw();return}
   if(roomResize){roomResize=null;draw();return}
   if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)sel={r:mv.id};draw();return}
-  if(pan){if(!pan.moved&&sel){sel=null;draw()}pan=null;return}
+  if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
   if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
 sv.addEventListener('pointerup',ptrEnd);
 sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null;draw()});
@@ -572,8 +588,15 @@ $('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
 $('#rooms').addEventListener('click',()=>{sel=null;openRooms()});
 $('#help').addEventListener('click',()=>{sel=null;openHelp()});
-$('#undo').addEventListener('click',()=>{const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
-$('#redo').addEventListener('click',()=>{const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()});
+function doUndo(){const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
+function doRedo(){const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
+$('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
+$('#fundo').addEventListener('click',doUndo);$('#fredo').addEventListener('click',doRedo);
+let rzT=0;const EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg>',CMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10h-7V3M3 14h7v7M14 10l7-7M10 14l-7 7"/></svg>';
+function toggleFull(){const on=document.body.classList.toggle('focus');const bf=$('#zfull');bf.innerHTML=on?CMP:EXP;bf.setAttribute('aria-label',on?'Esci da schermo intero':'Schermo intero');
+  setTimeout(()=>{applyView();draw(true)},30)}
+$('#zfull').addEventListener('click',toggleFull);
+addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(applyView,120)});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
   snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
