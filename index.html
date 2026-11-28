@@ -180,7 +180,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina il foglio (anche sopra una stanza) per spostarti; due dita o rotellina per lo zoom. Tocca un elemento per aprirlo, trascina un nodo per spostarlo, una stanza dalla linguetta col nome.',Q:'Tocca un punto libero del foglio per mettere il quadro (o il punto dove arriva la linea).',F:'Tocca un punto libero per mettere una scatola frutti (503/504/506).',D:'Tocca un punto libero per mettere una scatola di derivazione.',L:'Tocca un punto libero per mettere un punto luce (soffitto o parete).',tube:'Tocca la prima scatola, poi la seconda: tra le due nasce un tubo.',room:'Trascina sul foglio per disegnare una stanza. Poi trascinala per spostarla o usa gli angoli per ridimensionarla.'};
+const HINT={sel:'Trascina il foglio (anche sopra una stanza) per spostarti; due dita o rotellina per lo zoom. Tocca un elemento per aprirlo, trascina un nodo per spostarlo, una stanza dalla linguetta col nome.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -397,7 +397,7 @@ function panel(){const p=$('#sheet');if(!sel){p.hidden=true;return}let h='';
       <p class="small">Metti “Comando luce” e scegli la luce: se la stessa luce ha più comandi, decido io dove vanno deviatori e invertitori.</p>`}
     if(n.t==='L'){const o=S.nodes.filter(x=>x.t==='L'&&x.id!==n.id);
       h+=`<label>Si accende insieme a <select data-act="with"><option value="">nessuna, ha i suoi comandi</option>${o.map(x=>`<option value="${x.id}"${n.with===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`}
-    h+=`<h4>Cosa fare qui dentro</h4><div class="bx">${boxHTML(n.id)}</div><button class="del" data-act="delnode">Elimina ${esc(n.name)}</button>`}
+    h+=`<h4>Cosa fare qui dentro</h4><div class="bx">${boxHTML(n.id)}</div>${n.t!=='Q'?`<button class="btn" style="width:100%;margin-top:10px;justify-content:center" data-act="dupnode">⧉ Duplica (copia con le stesse prese/comandi)</button>`:''}<button class="del" data-act="delnode">Elimina ${esc(n.name)}</button>`}
   p.innerHTML=h;p.hidden=false}
 function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
   if(d.k==='cmd'){const ls=S.nodes.filter(n=>n.t==='L');x+=`<select data-act="light" data-d="${d.id}" aria-label="Luce comandata"><option value="">scegli la luce…</option>${ls.map(l=>`<option value="${l.id}"${d.l===l.id?' selected':''}>accende ${esc(l.name)}</option>`).join('')}</select>`;
@@ -504,7 +504,7 @@ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catc
     if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
     pend=null;draw(true);return}
   if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
-    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel={n:n.id};setMode('sel');draw();return}
+    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel=null;draw();return}
   const gh=e.target.closest('[data-rh]'),grg=e.target.closest('[data-rg]'),gr=e.target.closest('[data-r]');
   const startMove=id=>{const r=S.rooms.find(x=>x.id===id);if(r)roomMove={id,sx:p.x,sy:p.y,ox:r.x,oy:r.y,lx:r.x,ly:r.y,moved:false,snapped:false,kids:S.nodes.filter(n=>n.room===id).map(n=>n.id)}};
   if(gh){roomResize={id:gh.dataset.r,k:gh.dataset.rh,snapped:false}}
@@ -538,7 +538,7 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     let rc;if(w<60||hh<60)rc={x:sn(rd.x0)-150,y:sn(rd.y0)-120,w:300,h:240};
     else rc={x:sn(Math.min(rd.x0,rd.x)),y:sn(Math.min(rd.y0,rd.y)),w:sn(w),h:sn(hh)};
     rc.x=cl(rc.x,0,WORLD.w-rc.w);rc.y=cl(rc.y,0,WORLD.h-rc.h);
-    const r=addRoom('altro',rc);sel={r:r.id};setMode('sel');draw();return}
+    const r=addRoom('altro',rc);sel={r:r.id};draw();return}
   if(roomResize){roomResize=null;draw();return}
   if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)sel={r:mv.id};draw();return}
   if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
@@ -566,6 +566,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   const n=sel?.n&&N(sel.n);if(!n)return;
   if(a==='adddev'){snap();const k=b.dataset.k,d={id:uid(),k};if(k==='cmd'){const l=S.nodes.find(x=>x.t==='L');d.l=l?l.id:null}n.dev.push(d);draw()}
   if(a==='rmdev'){snap();n.dev=n.dev.filter(d=>d.id!==b.dataset.d);draw()}
+  if(a==='dupnode'){snap();const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=nextName(n.t);c.x=cl(sn(n.x+60),40,MX);c.y=cl(sn(n.y+60),40,MY);if(Array.isArray(c.dev))c.dev=c.dev.map(d=>({...d,id:uid()}));S.nodes.push(c);sel={n:c.id};draw();toast('Copia creata')}
   if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
     S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});sel=null;draw()}});
 sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
