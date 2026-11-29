@@ -110,7 +110,12 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 .rules{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
 /* bottom sheet */
-#sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:62vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0003;padding:6px 16px calc(22px + env(safe-area-inset-bottom));z-index:5}
+#sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:62vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0003;padding:6px 16px calc(22px + env(safe-area-inset-bottom));z-index:90}
+/* barra in alto a schermo intero: Stanze / Guida / Lista */
+.topc{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));display:none;gap:6px;z-index:62;flex-wrap:wrap}
+body.focus .topc{display:flex}
+.topc button{height:42px;padding:0 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:600 14px "Archivo",sans-serif;cursor:pointer;box-shadow:0 1px 4px #0003;display:flex;align-items:center;gap:6px}
+.slh{padding-top:14px !important;color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
 #sheet[hidden]{display:none}
 .sh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-6px;background:var(--paper);padding:8px 0;z-index:1}
 .sh b{font-size:18px}
@@ -150,7 +155,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
   <div class="cols">
     <div class="left">
       <p class="hint" id="hint"></p>
-      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div></div>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🏠 Stanze</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div></div>
       <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
         <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
         <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
@@ -366,8 +371,8 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
   h+=`<div class="card"><h2 style="margin-top:0">Tubo per tubo</h2>${S.tubes.length?`<ul class="tubes">${S.tubes.map(t=>{const f=r.fill[t.id];return`<li><button class="tl" data-ht="${t.id}"><span>${esc(nm(t.a))} – ${esc(nm(t.b))}</span><span class="tag${f.ok?'':' bad'}">Ø${t.d} · ${f.n} fili</span></button>${wiresHTML(t.id)}</li>`}).join('')}</ul>`:'<p class="okmsg">Nessun tubo ancora: usa il tasto Tubo.</p>'}</div>`;
   const ord={Q:0,D:1,F:2,L:3};const ns=S.nodes.slice().sort((a,b)=>ord[a.t]-ord[b.t]||a.name.localeCompare(b.name,'it',{numeric:true}));
   h+=`<div class="card"><h2 style="margin-top:0">Scatola per scatola</h2>${ns.map(n=>`<div class="bx"><h4 class="bxh">${esc(n.name)} <span>${TN[n.t]}${n.t==='F'?' 50'+n.mod:''}</span></h4>${boxHTML(n.id)}</div>`).join('')||'<p class="okmsg">Niente da mostrare.</p>'}</div>`;
-  const mk=Object.entries(r.mat).sort((a,b)=>b[1].m-a[1].m),tk=Object.entries(r.tub);
-  h+=`<div class="card"><h2 style="margin-top:0">Materiale (stima)</h2>${mk.length?`<table><tbody>${mk.map(([k,v])=>`<tr><td>${chip(v.o)} filo ${esc(k)}</td><td class="n">${Math.ceil(v.m)} m</td></tr>`).join('')}${tk.map(([d,m])=>`<tr><td>Tubo corrugato Ø${d}</td><td class="n">${Math.ceil(m)} m</td></tr>`).join('')}</tbody></table><p class="small">Calcolata in linea d'aria sul foglio, +15% e 30 cm di scorta per scatola. Al banco compra almeno un 10–20% in più.</p>`:'<p class="okmsg">Disegna i tubi per avere la stima.</p>'}</div>`;
+  const slrows=shoppingRows();
+  h+=`<div class="card"><h2 style="margin-top:0">🛒 Lista della spesa</h2>${slrows?`<table><tbody>${slrows}</tbody></table><button class="btn" data-copylist style="width:100%;justify-content:center;margin-top:10px">📋 Copia la lista</button><p class="small">Quantità in base allo schema. Tubo e filo stimati in linea d'aria (+15% e scorta): al banco prendi un 10–20% in più. Mancano morsetti, nastro e anellini.</p>`:'<p class="okmsg">Aggiungi scatole, prese e tubi per avere la lista.</p>'}</div>`;
   h+=`<div class="card"><h2 style="margin-top:0">Regole da non saltare</h2><ul class="rules">
 <li><b>Corrente staccata</b>: abbassa il generale e verifica con un tester che non ci sia tensione prima di toccare qualsiasi filo.</li>
 <li><b>Colori</b>: il blu solo per il neutro, il giallo‑verde solo per la terra. Fase marrone (o nero/grigio). Ritorni neri e navette grigie qui sono una scelta di comodo: tieni la stessa in tutta la casa e segna i fili con nastro o anellini numerati quando in un tubo ce n'è più di uno uguale.</li>
@@ -471,6 +476,28 @@ function openHelp(){const p=$('#sheet');
   <div class="legend">${items.map(it=>`<div class="lg"><svg viewBox="${it.vb}">${it.g}</svg><span>${it.t}</span></div>`).join('')}</div>
   <button class="genbtn" data-act="close">Ho capito</button></div>`;
   p.innerHTML=h;p.hidden=false}
+
+/* ---------- lista della spesa ---------- */
+function shoppingData(){const dev={p10:0,p16:0,sch:0},roles={int:0,dev:0,inv:0,cmd:0},boxes={3:0,4:0,6:0};let der=0,luci=0;
+  S.nodes.forEach(n=>{if(n.t==='F'){boxes[n.mod]=(boxes[n.mod]||0)+1;n.dev.forEach(d=>{if(d.k==='cmd'){const rr=R&&R.role[d.id];if(!rr)roles.cmd++;else if(rr.r==='int')roles.int++;else if(rr.r==='inv')roles.inv++;else roles.dev++}else dev[d.k]=(dev[d.k]||0)+1})}else if(n.t==='D')der++;else if(n.t==='L')luci++});
+  return{dev,roles,boxes,der,luci,frutti:boxes[3]+boxes[4]+boxes[6],tub:(R&&R.tub)||{},mat:(R&&R.mat)||{}}}
+function shoppingRows(){const s=shoppingData(),r=(l,q,u)=>q>0?`<tr><td>${l}</td><td class="n">${q}${u?' '+u:''}</td></tr>`:'',group=(t,rows)=>rows?`<tr><th colspan="2" class="slh">${t}</th></tr>${rows}`:'';let h='';
+  h+=group('Scatole',r('Scatola 503 · 3 moduli',s.boxes[3])+r('Scatola 504 · 4 moduli',s.boxes[4])+r('Scatola 506 · 6 moduli',s.boxes[6])+r('Scatola di derivazione',s.der)+r('Supporto + placca (per scatola frutti)',s.frutti));
+  h+=group('Prese e comandi',r('Presa 10A',s.dev.p10)+r('Presa bipasso 10/16A',s.dev.p16)+r('Presa Schuko',s.dev.sch)+r('Interruttore',s.roles.int)+r('Deviatore',s.roles.dev)+r('Invertitore',s.roles.inv)+r('Comando da assegnare',s.roles.cmd));
+  h+=group('Punti luce',r('Punto luce (portalampada)',s.luci));
+  let tb='';Object.entries(s.tub).sort().forEach(([d,m])=>tb+=r('Tubo corrugato Ø'+d,Math.ceil(m),'m'));h+=group('Tubi',tb);
+  let fi='';Object.entries(s.mat).sort((a,b)=>b[1].m-a[1].m).forEach(([k,v])=>fi+=`<tr><td>${chip(v.o)} filo ${esc(k)}</td><td class="n">${Math.ceil(v.m)} m</td></tr>`);h+=group('Fili',fi);
+  return h}
+function shoppingText(){const s=shoppingData(),L=['LISTA DELLA SPESA — impianto'],add=(l,q,u)=>{if(q>0)L.push('• '+l+': '+q+(u?' '+u:''))};
+  add('Scatola 503 (3 moduli)',s.boxes[3]);add('Scatola 504 (4 moduli)',s.boxes[4]);add('Scatola 506 (6 moduli)',s.boxes[6]);add('Scatola di derivazione',s.der);add('Supporto + placca',s.frutti);
+  add('Presa 10A',s.dev.p10);add('Presa bipasso 10/16A',s.dev.p16);add('Presa Schuko',s.dev.sch);add('Interruttore',s.roles.int);add('Deviatore',s.roles.dev);add('Invertitore',s.roles.inv);add('Comando da assegnare',s.roles.cmd);
+  add('Punto luce',s.luci);
+  Object.entries(s.tub).sort().forEach(([d,m])=>add('Tubo corrugato Ø'+d,Math.ceil(m),'m'));
+  Object.entries(s.mat).sort((a,b)=>b[1].m-a[1].m).forEach(([k,v])=>add('Filo '+k,Math.ceil(v.m),'m'));
+  return L.join('\n')}
+function copyText(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast(ok||'Copiato'),()=>alert(txt));else alert(txt)}
+function openShopping(){const p=$('#sheet'),rows=shoppingRows();
+  p.innerHTML=`<div class="sh"><b>🛒 Lista della spesa</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>${rows?`<table><tbody>${rows}</tbody></table><button class="genbtn" data-act="copylist" style="margin-top:12px">📋 Copia la lista</button><p class="small">Tubo e filo stimati in linea d'aria (+15% e scorta): prendi un 10–20% in più. Mancano morsetti, nastro e anellini.</p>`:'<p class="small">Aggiungi scatole, prese e tubi per avere la lista.</p>'}`;p.hidden=false}
 
 /* ---------- interazione ---------- */
 const sv=$('#cv');
@@ -584,6 +611,7 @@ palette.addEventListener('click',e=>{const tile=e.target.closest('.pt[data-mode]
 const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){sel=null;draw();return}
+  if(a==='copylist'){copyText(shoppingText(),'Lista copiata');return}
   if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);sel=null;draw();return}
   if(a==='editroom'){sel={r:b.dataset.r};draw();return}
   if(a==='genall'){genSchema();return}
@@ -610,11 +638,14 @@ sh.addEventListener('input',e=>{const a=e.target.dataset.act;
   if(a==='name'){const n=N(sel?.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}return}
   if(a==='rname'){const r=S.rooms.find(x=>x.id===sel?.r);if(r){r.name=e.target.value.trim()||r.name;draw(true)}}});
 sh.addEventListener('focusin',e=>{const a=e.target.dataset.act;if(a==='name'||a==='rname')snap()});
-$('#rep').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
+$('#rep').addEventListener('click',e=>{if(e.target.closest('[data-copylist]')){copyText(shoppingText(),'Lista copiata');return}const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 $('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
 $('#rooms').addEventListener('click',()=>{sel=null;openRooms()});
 $('#help').addEventListener('click',()=>{sel=null;openHelp()});
+$('#frooms').addEventListener('click',()=>{sel=null;openRooms()});
+$('#fshop').addEventListener('click',()=>{sel=null;openShopping()});
+$('#fhelp').addEventListener('click',()=>{sel=null;openHelp()});
 function doUndo(){const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
 function doRedo(){const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
 $('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
