@@ -90,6 +90,17 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 #quickbar .qb-n{font-weight:700;color:var(--mut);font-size:13px;padding:0 4px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #quickbar button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--acc2);color:var(--acc);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #quickbar button.qb-g{background:var(--paper);color:var(--mut);padding:0 10px;font-size:17px}
+#roombar{position:absolute;left:10px;top:10px;z-index:72;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;max-width:calc(100% - 20px);padding:6px 8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.22)}
+#roombar[hidden]{display:none}
+#roombar .rb-n{font-weight:800;font-size:14px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roombar button{min-height:38px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--acc2);color:var(--acc);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+#roombar .rb-x{background:var(--paper);color:var(--ink)}
+.rm-r.focus{stroke:var(--acc);stroke-width:3}
+.rli2{display:flex;gap:6px;align-items:stretch}.rli2 .rli{flex:1}
+.rcog{flex:none;width:46px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--mut);font-size:18px;cursor:pointer}
+.rgo{color:var(--acc);font-weight:700;font-size:13px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:700;font-size:14px;cursor:pointer}
 /* stanze */
 .rm-r{fill:light-dark(#eff3f9,#19212b);stroke:var(--mut);stroke-width:2;stroke-dasharray:8 5}
 .rm-r.sel{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:none}
@@ -174,7 +185,7 @@ body.focus .topc{display:flex}
   <div class="cols">
     <div class="left">
       <p class="hint" id="hint"></p>
-      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🧩 Progetta</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div><div id="quickbar" hidden></div></div>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🧩 Progetta</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div><div id="roombar" hidden></div><div id="quickbar" hidden></div></div>
       <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
         <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
         <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
@@ -244,7 +255,7 @@ const HELPKEY='impianto-fili-help1';
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
 const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
-const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null,wantPanel=false,lastTap=null,linking=null;
+const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null,wantPanel=false,lastTap=null,linking=null,focusRoom=null;
 
 function example(){const s={nodes:[],tubes:[],seq:100,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
@@ -363,12 +374,12 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
 
 /* ---------- disegno ---------- */
 function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
-  S.rooms.forEach(r=>{const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}"/><text x="${r.x+14}" y="${r.y+r.h-14}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
+  S.rooms.forEach(r=>{if(focusRoom&&r.id!==focusRoom)return;const sr=sel?.r===r.id;h+=`<g data-r="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" class="rm-r${sr?' sel':''}${focusRoom===r.id?' focus':''}"/><text x="${r.x+14}" y="${r.y+r.h-14}" class="rm-s">${esc(ROOMT[r.type]?.n||'')} · L${r.level}</text></g>`});
   if(roomDraft){const x=Math.min(roomDraft.x0,roomDraft.x),y=Math.min(roomDraft.y0,roomDraft.y),w=Math.abs(roomDraft.x-roomDraft.x0),hh=Math.abs(roomDraft.y-roomDraft.y0);h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" class="rm-draft"/>`}
-  S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
+  S.tubes.forEach(t=>{const a=N(t.a),b=N(t.b);if(!a||!b)return;if(focusRoom&&(!inFocus(a)||!inFocus(b)))return;const f=R.fill[t.id],on=sel?.t===t.id||hi===t.id;const L=`x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
     h+=`<g data-t="${t.id}"><line ${L} stroke="transparent" stroke-width="30"/><line ${L} class="tb${on?' on':''}"/><line ${L} class="tb2"/>`;
     if(f.n){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;h+=`<circle cx="${mx}" cy="${my}" r="19" class="bd${f.ok?'':' bad'}"/><text x="${mx}" y="${my+7}" class="bt">${f.n}</text>`}h+='</g>'});
-  S.nodes.forEach(n=>{const s=sel?.n===n.id,p=pend===n.id;let g='';
+  S.nodes.forEach(n=>{if(focusRoom&&!inFocus(n))return;const s=sel?.n===n.id,p=pend===n.id;let g='';
     if(n.t==='Q')g=`<rect x="-42" y="-30" width="84" height="60" rx="6" class="nq"/><text y="9" class="nqt">Q</text>`;
     else if(n.t==='D')g=`<rect x="-26" y="-26" width="52" height="52" rx="3" class="nd"/><path d="M-26 -26L26 26M26 -26L-26 26" class="nx"/>`;
     else if(n.t==='L')g=`<circle r="24" class="nl"/><path d="M-17 -17L17 17M17 -17L-17 17" class="nx"/>`;
@@ -384,8 +395,8 @@ function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g"
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(r){const hs=cl(view.w*0.028,15,70);
     [['nw',r.x,r.y],['ne',r.x+r.w,r.y],['sw',r.x,r.y+r.h],['se',r.x+r.w,r.y+r.h]].forEach(([k,hx,hy])=>{
       h+=`<g data-rh="${k}" data-r="${r.id}"><rect x="${hx-hs}" y="${hy-hs}" width="${hs*2}" height="${hs*2}" class="rm-hit"/><rect x="${hx-hs*0.46}" y="${hy-hs*0.46}" width="${hs*0.92}" height="${hs*0.92}" rx="4" class="rm-h"/></g>`})}}
-  S.rooms.forEach(r=>{const tw=Math.min(Math.max(r.w-80,60),r.name.length*10+28),tx=r.x+(r.w-tw)/2;h+=`<g data-rg="${r.id}" data-r="${r.id}"><rect x="${tx}" y="${r.y}" width="${tw}" height="30" rx="8" class="rm-tab"/><text x="${tx+12}" y="${r.y+16}" class="rm-tabt">${esc(r.name)}</text></g>`});
-  $('#cv').innerHTML=h;if(!light)report();if(!noPanel){panel();quickbar()}if(!light)save()}
+  S.rooms.forEach(r=>{if(focusRoom&&r.id!==focusRoom)return;const tw=Math.min(Math.max(r.w-80,60),r.name.length*10+28),tx=r.x+(r.w-tw)/2;h+=`<g data-rg="${r.id}" data-r="${r.id}"><rect x="${tx}" y="${r.y}" width="${tw}" height="30" rx="8" class="rm-tab"/><text x="${tx+12}" y="${r.y+16}" class="rm-tabt">${esc(r.name)}</text></g>`});
+  $('#cv').innerHTML=h;roombar();if(!light)report();if(!noPanel){panel();quickbar()}if(!light)save()}
 
 function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">${x}</li>`).join('');
   const any=r.err.length+r.warn.length+r.info.length;
@@ -488,13 +499,14 @@ function genSchema(onlyId){snap();
     if(onlyId){const ids=S.nodes.filter(n=>n.room===r.id).map(n=>n.id);S.nodes=S.nodes.filter(n=>n.room!==r.id);S.tubes=S.tubes.filter(t=>!ids.includes(t.a)&&!ids.includes(t.b))}
     buildRoom(r,q)});
   sel=null;setMode('sel');fitView();draw();toast('Schema generato (puoi annullare)')}
-function delRoom(id){snap();S.rooms=S.rooms.filter(x=>x.id!==id);const ids=S.nodes.filter(n=>n.room===id).map(n=>n.id);
+function delRoom(id){snap();if(focusRoom===id)focusRoom=null;S.rooms=S.rooms.filter(x=>x.id!==id);const ids=S.nodes.filter(n=>n.room===id).map(n=>n.id);
   S.nodes=S.nodes.filter(n=>n.room!==id);S.tubes=S.tubes.filter(t=>!ids.includes(t.a)&&!ids.includes(t.b));sel=null}
 function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🧩 Progettazione</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
-  if(S.rooms.length)h+=`<ul class="rlist">${S.rooms.map(r=>{normRoom(r);const np=(r.p10||0)+(r.p16||0),nl=(r.lights||[]).length,nc=(r.lights||[]).reduce((s,n)=>s+n,0);return`<li><button class="rli" data-act="editroom" data-r="${r.id}"><span class="rn">${esc(r.name)}</span><span class="rt">${esc(ROOMT[r.type]?.n||'')} · L${r.level} · ${np}P ${nl}L ${nc}C</span></button></li>`}).join('')}</ul>`;
-  else h+=`<p class="small">Nessuna stanza. Aggiungine una qui sotto (compare sul foglio), oppure usa lo strumento “Stanza” per disegnarne il contorno nei punti giusti.</p>`;
-  h+=`<label>Aggiungi stanza <select data-act="addroom"><option value="">scegli il tipo…</option>${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>`;
-  if(S.rooms.length)h+=`<p class="small" style="margin:4px 0 0">P = prese · L = punti luce · C = comandi. Tocca una stanza per impostare prese 10A/16A e da quanti punti accendere ogni luce.</p>`;
+  if(S.rooms.length)h+=`<ul class="rlist">${S.rooms.map(r=>{normRoom(r);const np=(r.p10||0)+(r.p16||0),nl=(r.lights||[]).length,nc=(r.lights||[]).reduce((s,n)=>s+n,0);return`<li class="rli2"><button class="rli" data-act="enterroom" data-r="${r.id}"><span class="rn">${esc(r.name)} <span class="rgo">apri ›</span></span><span class="rt">${esc(ROOMT[r.type]?.n||'')} · L${r.level} · ${np}P ${nl}L ${nc}C</span></button><button class="rcog" data-act="editroom" data-r="${r.id}" aria-label="Prese e luci">⚙</button></li>`}).join('')}</ul>`;
+  else h+=`<p class="small">Nessuna stanza. Tocca un tipo qui sotto per aggiungerla in un attimo.</p>`;
+  h+=`<p class="small" style="margin:8px 0 3px">Aggiungi al volo:</p><div class="rchips">${['cucina','camera','cameretta','bagno','soggiorno','corridoio','ingresso','studio'].map(t=>`<button class="rchip" data-act="addroomq" data-t="${t}">+ ${esc(ROOMT[t].n)}</button>`).join('')}</div>`;
+  h+=`<label style="margin-top:8px">Altro tipo <select data-act="addroom"><option value="">scegli…</option>${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>`;
+  if(S.rooms.length)h+=`<p class="small" style="margin:4px 0 0">Tocca una stanza per <b>entrarci</b> e lavorare solo sul suo impianto. ⚙ = prese e luci. P/L/C = prese·luci·comandi.</p>`;
   if(S.rooms.length)h+=`<button class="genbtn" data-act="genall">⚡ Genera lo schema di tutte le stanze</button><p class="small">Crea quadro, scatole, punti luce, <b>deviatori/invertitori</b> e tubi già collegati in base a quello che hai indicato. Poi sposti e sistemi a mano. Sostituisce il disegno attuale (si può annullare).</p>`;
   p.innerHTML=h;p.hidden=false}
 
@@ -519,8 +531,9 @@ function openHelp(){const p=$('#sheet');
   <li><b>Spostati</b>: trascina un punto vuoto del foglio. Il tasto <b>⤢</b> inquadra tutto.</li></ul>
   <h4>Pianificare con la 🧩 Progettazione</h4>
   <ul class="steps"><li>Apri <b>🧩 Progettazione</b> e aggiungi i locali (camera, bagno, cucina…), oppure disegnane il contorno con lo strumento <b>Stanza</b>.</li>
-  <li>Per ogni stanza indica <b>prese 10A e 16A</b> e i <b>punti luce</b>, scegliendo per ciascuno da quanti punti si accende (1 interruttore, 2 deviata, 3+ invertita). Aggiungi i carichi dedicati (forno, lavatrice…).</li>
-  <li><b>Genera schema</b> mette tutto sul foglio con deviatori e tubi già giusti; poi trascini la stanza dalla linguetta col nome, la allarghi dagli angoli e sposti i singoli punti dove vuoi.</li></ul>
+  <li>Aggiungi le stanze <b>al volo</b> toccando i tipi (+ Cucina, + Bagno…). Col ⚙ indichi <b>prese 10A/16A</b> e i <b>punti luce</b> (da quanti punti si accende ognuno: 1 interruttore, 2 deviata, 3+ invertita) e i carichi dedicati.</li>
+  <li><b>Entra nella stanza</b>: tocca una stanza per lavorare <b>solo sul suo impianto</b> (il resto si nasconde). Dentro: <b>⚡ Genera</b> crea il suo impianto, oppure disegni a mano; <b>← Stanze</b> per tornare e passare alla prossima.</li>
+  <li><b>Genera schema</b> (di tutte) mette tutto sul foglio con deviatori e tubi già giusti; poi trascini la stanza dalla linguetta col nome, la allarghi dagli angoli e sposti i singoli punti dove vuoi.</li></ul>
   <h4>Legenda dei simboli</h4>
   <div class="legend">${items.map(it=>`<div class="lg"><svg viewBox="${it.vb}">${it.g}</svg><span>${it.t}</span></div>`).join('')}</div>
   <button class="genbtn" data-act="close">Ho capito</button></div>`;
@@ -592,7 +605,7 @@ function openBlocks(){const p=$('#sheet');let h=`<div class="sh"><b>🧱 Blocchi
 function placeBlock(key){const spec=BLOCKS[key];if(!spec)return;snap();
   const cx=cl(sn(view.x+view.w/2),80,MX-80),cy=cl(sn(view.y+view.h/2),140,MY-140);
   const q=S.nodes.find(n=>n.t==='Q');
-  const add=(t,dx,dy,o)=>{const n=Object.assign({id:uid(),t,x:cl(sn(cx+dx),40,MX),y:cl(sn(cy+dy),40,MY),name:nextName(t),mod:3,dev:[],with:null},o||{});S.nodes.push(n);return n};
+  const add=(t,dx,dy,o)=>{const n=Object.assign({id:uid(),t,x:cl(sn(cx+dx),40,MX),y:cl(sn(cy+dy),40,MY),name:nextName(t),mod:3,dev:[],with:null},o||{});if(focusRoom&&t!=='Q')n.room=focusRoom;S.nodes.push(n);return n};
   const tube=(a,b,d)=>{if(a&&b&&a!==b&&!S.tubes.some(t=>(t.a===a&&t.b===b)||(t.a===b&&t.b===a)))S.tubes.push({id:uid(),a,b,d:d||20})};
   let focus;
   if(spec.sw!=null){const D=add('D',0,0);if(q)tube(q.id,D.id,25);
@@ -639,11 +652,24 @@ function handleTap(o){const k=selKey(o),now=Date.now();
   else{lastTap={k,t:now};sel=o;wantPanel=false;draw();dtHint()}}
 function deselect(){sel=null;wantPanel=false;lastTap=null;draw()}
 function openPanelFor(o){sel=o;wantPanel=true;lastTap=null;draw()}
+/* ---- focus per stanza: lavori su una sola stanza alla volta ---- */
+function roomOf(n){if(n.room)return n.room;for(const r of S.rooms)if(n.x>=r.x&&n.x<=r.x+r.w&&n.y>=r.y&&n.y<=r.y+r.h)return r.id;return null}
+function inFocus(n){return !focusRoom||n.t==='Q'||roomOf(n)===focusRoom}
+function fitRoom(r){const ar=curAR(),pad=90,a=r.x-pad,b=r.y-pad,c=r.x+r.w+pad,d=r.y+r.h+pad;
+  const w=cl(Math.max(c-a,(d-b)/ar),MINW,WORLD.w),hh=w*ar;view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
+function enterRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return;focusRoom=id;sel=null;wantPanel=false;lastTap=null;$('#sheet').hidden=true;setMode('sel');fitRoom(r);draw();
+  if(!document.body.classList.contains('focus'))try{sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}catch(e){}
+  const has=S.nodes.some(n=>n.t!=='Q'&&roomOf(n)===id);toast(has?('Stanza '+r.name):('Stanza '+r.name+' — vuota: usa “Genera” o i Blocchi'))}
+function exitRoom(){focusRoom=null;sel=null;wantPanel=false;lastTap=null;draw();fitView();openRooms()}
+function roombar(){const rb=$('#roombar');if(!rb)return;if(!focusRoom){rb.hidden=true;rb.innerHTML='';return}
+  const r=S.rooms.find(x=>x.id===focusRoom);if(!r){focusRoom=null;rb.hidden=true;rb.innerHTML='';return}
+  rb.innerHTML=`<button data-ra="exit" class="rb-x">← Stanze</button><span class="rb-n">${esc(r.name)}</span><button data-ra="dot">Dotazione</button><button data-ra="gen">⚡ Genera</button>`;
+  rb.hidden=false}
 /* barra rapida: costruisci "a catena" dalla scatola selezionata, senza aprire pannelli */
 function fitMod(n){const used=n.dev.reduce((s,d)=>s+DEV[d.k].m,0);if(used>n.mod)n.mod=used<=4?4:6}
 function spawnConnected(src,t){const off=130,nx=cl(sn(src.x+off),40,MX),ny=cl(sn(src.y+(t==='L'?-off:0)),40,MY);
   let x=nx,y=ny,tries=0;while(S.nodes.some(o=>Math.abs(o.x-x)<40&&Math.abs(o.y-y)<40)&&tries++<12){x=cl(x,40,MX);y=cl(sn(y+70),40,MY)}
-  const c={id:uid(),t,x,y,name:nextName(t),mod:3,dev:[],with:null};if(src.room)c.room=src.room;S.nodes.push(c);
+  const c={id:uid(),t,x,y,name:nextName(t),mod:3,dev:[],with:null};const rm=src.room||focusRoom;if(rm)c.room=rm;S.nodes.push(c);
   const d=(src.t==='Q'||t==='L')?20:20;S.tubes.push({id:uid(),a:src.id,b:c.id,d});return c}
 function quickbar(){const qb=$('#quickbar');if(!qb)return;
   if(!sel||!sel.n||wantPanel||mode!=='sel'||drag||linking||pan||roomMove||roomResize||pinch){qb.hidden=true;qb.innerHTML='';return}
@@ -728,7 +754,7 @@ $('#zfit').addEventListener('click',fitView);
 function c2w(cx,cy){const p=sv.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(sv.getScreenCTM().inverse())}
 function placeNodeAt(type,cx,cy){const r=sv.getBoundingClientRect();const x=cl(cx,r.left+2,r.right-2),y=cl(cy,r.top+2,r.bottom-2),w=c2w(x,y);
   if(type==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
-  snap();const n={id:uid(),t:type,x:cl(sn(w.x),40,MX),y:cl(sn(w.y),40,MY),name:nextName(type),mod:3,dev:[],with:null};S.nodes.push(n);sel=null;draw();toast((TN[type]||'Elemento')+' aggiunt'+(type==='L'?'o':'a'))}
+  snap();const n={id:uid(),t:type,x:cl(sn(w.x),40,MX),y:cl(sn(w.y),40,MY),name:nextName(type),mod:3,dev:[],with:null};if(focusRoom&&type!=='Q')n.room=focusRoom;S.nodes.push(n);sel=null;draw();toast((TN[type]||'Elemento')+' aggiunt'+(type==='L'?'o':'a'))}
 function placeNodeCenter(type){const r=sv.getBoundingClientRect();placeNodeAt(type,r.left+r.width/2,r.top+r.height/2)}
 const palette=$('#palette');let pdrag=null;
 function killGhost(){if(pdrag&&pdrag.ghost&&pdrag.ghost.parentNode)pdrag.ghost.parentNode.removeChild(pdrag.ghost);pdrag=null}
@@ -746,6 +772,10 @@ palette.addEventListener('pointerup',e=>{if(!pdrag||e.pointerId!==pdrag.pid)retu
 palette.addEventListener('pointercancel',killGhost);
 palette.addEventListener('click',e=>{const tile=e.target.closest('.pt[data-mode]');if(!tile)return;const m=tile.dataset.mode;setMode(mode===m?'sel':m)});
 $('#blocks').addEventListener('click',()=>{deselect();openBlocks()});
+$('#roombar').addEventListener('click',e=>{const b=e.target.closest('button[data-ra]');if(!b)return;const a=b.dataset.ra;
+  if(a==='exit')exitRoom();
+  else if(a==='dot'){if(focusRoom)openPanelFor({r:focusRoom})}
+  else if(a==='gen'){if(focusRoom){genSchema(focusRoom);const r=S.rooms.find(x=>x.id===focusRoom);if(r)fitRoom(r);draw()}}});
 $('#quickbar').addEventListener('click',e=>{const b=e.target.closest('button[data-qa]');if(!b||!sel?.n)return;const n=N(sel.n);if(!n)return;const a=b.dataset.qa;
   if(a==='qopen'){openPanelFor({n:n.id});return}
   snap();
@@ -758,6 +788,8 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='close'){wantPanel=false;draw();return}
   if(a==='copylist'){copyText(shoppingText(),'Lista copiata');return}
   if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);deselect();return}
+  if(a==='enterroom'){enterRoom(b.dataset.r);return}
+  if(a==='addroomq'){const r=addRoom(b.dataset.t);openRooms();draw(true);return}
   if(a==='editroom'){openPanelFor({r:b.dataset.r});return}
   if(a==='pickblock'){placeBlock(b.dataset.blk);return}
   if(a==='genall'){genSchema();return}
@@ -796,8 +828,8 @@ $('#frooms').addEventListener('click',()=>{closeSel();openRooms()});
 $('#fquadro').addEventListener('click',()=>{closeSel();openQuadro()});
 $('#fshop').addEventListener('click',()=>{closeSel();openShopping()});
 $('#fhelp').addEventListener('click',()=>{closeSel();openHelp()});
-function doUndo(){const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
-function doRedo(){const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
+function doUndo(){const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;focusRoom=null;sync();draw()}
+function doRedo(){const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;focusRoom=null;sync();draw()}
 $('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
 $('#fundo').addEventListener('click',doUndo);$('#fredo').addEventListener('click',doRedo);
 let rzT=0;const EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg>',CMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10h-7V3M3 14h7v7M14 10l7-7M10 14l-7 7"/></svg>';
@@ -807,7 +839,7 @@ $('#zfull').addEventListener('click',toggleFull);
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(applyView,120)});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
-  snap();S={nodes:[],tubes:[],seq:1,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;setMode('sel');draw();toast('Trascina i simboli dalla barra in basso')});
+  snap();S={nodes:[],tubes:[],seq:1,scale:S.scale,rooms:[],view:S.view};sel=null;focusRoom=null;e.target.textContent='Svuota';clrArm=0;setMode('sel');draw();toast('Trascina i simboli dalla barra in basso')});
 function sync(){$('#scale').value=String(S.scale||0.5)}
 S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
 try{if(!localStorage.getItem(HELPKEY)){openHelp();localStorage.setItem(HELPKEY,'1')}}catch(e){}
