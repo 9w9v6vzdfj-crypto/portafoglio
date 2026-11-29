@@ -165,8 +165,7 @@ body.focus .topc{display:flex}
         <button class="pt mode" data-mode="room" aria-pressed="false" title="Disegna il contorno di una stanza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
       </div>
       <div class="opts">
-        <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
-        <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
+        <label>1 quadretto =<select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
         <button class="btn" id="rooms" title="Pianifica le stanze della casa">🏠 Stanze</button>
         <button class="btn" id="help" title="Guida: come disegnare, muoversi e pianificare">❓ Guida</button>
         <button class="btn" id="undo" title="Annulla l'ultima modifica">↶ Annulla</button>
@@ -220,7 +219,7 @@ const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
 const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null,wantPanel=false,lastTap=null;
 
-function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
+function example(){const s={nodes:[],tubes:[],seq:100,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
   a('q','Q',120,120,'Quadro');a('d1','D',400,320,'D1');a('l1','L',600,160,'L1');
   a('s1','F',200,580,'S1',{dev:[{id:'a1',k:'p10'},{id:'a2',k:'cmd',l:'l1'}]});
@@ -273,18 +272,15 @@ function calc(){
     const lab=(x,i)=>RN[rl(x,i)]+' di '+L;
     ch.forEach((x,i)=>role[x.d.id]={r:rl(x,i),g:L,prev:i?ch[i-1].box:null,next:i<k-1?ch[i+1].box:null,k,i});
     add(tFl,ch[0].box,lab(ch[0],0));
-    const lsec=S.unified?2.5:1.5; /* se luci e prese sono sullo stesso interruttore, tutto il circuito va a 2,5 */
     for(let i=0;i<k-1;i++){const m=new Map();add(m,ch[i].box,lab(ch[i],i));add(m,ch[i+1].box,lab(ch[i+1],i+1));
-      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',lsec,2,m,ch[i].box])}
+      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',1.5,2,m,ch[i].box])}
     const m=new Map();add(m,last.box,lab(last,k-1));g.lamps.forEach(l=>add(m,l.id,'lampada '+l.name));
-    extra.push(['R','Ritorno '+L,'var(--R)','nero',lsec,1,m,last.box]);
+    extra.push(['R','Ritorno '+L,'var(--R)','nero',1.5,1,m,last.box]);
     if(k>=3)info.push(`La luce ${esc(L)} ha ${k} comandi: servono 2 deviatori (il primo e l'ultimo) e ${k-2} invertitor${k-2>1?'i':'e'} in mezzo.`)});
   const nets=[];const net=(key,label,col,cname,sec,n,uses,root)=>nets.push({key,label,col,cname,sec,n,uses,root,edges:new Set()});
   const hasP=tFp.size>0;const copy=m=>new Map([...m].map(([k,v])=>[k,v.slice()]));
-  if(S.unified){const tF=copy(tFp),tN=copy(tFp);for(const[k,v]of tFl)v.forEach(u=>add(tF,k,u));for(const[k,v]of tNl)v.forEach(u=>add(tN,k,u));
-    net('F','Fase','var(--F)','marrone',2.5,1,tF,q?.id);net('N','Neutro','var(--N)','blu',2.5,1,tN,q?.id)}
-  else{net('Fp','Fase prese','var(--F)','marrone',2.5,1,tFp,q?.id);net('Np','Neutro prese','var(--N)','blu',2.5,1,copy(tFp),q?.id);
-    net('Fl','Fase luci','var(--F)','marrone',1.5,1,tFl,q?.id);net('Nl','Neutro luci','var(--N)','blu',1.5,1,tNl,q?.id)}
+  net('Fp','Fase prese','var(--F)','marrone',2.5,1,tFp,q?.id);net('Np','Neutro prese','var(--N)','blu',2.5,1,copy(tFp),q?.id);
+  net('Fl','Fase luci','var(--F)','marrone',1.5,1,tFl,q?.id);net('Nl','Neutro luci','var(--N)','blu',1.5,1,tNl,q?.id);
   net('PE','Terra','pe','giallo‑verde',hasP?2.5:1.5,1,tPE,q?.id);
   extra.forEach(e=>net(...e));
   const lost=new Set();
@@ -678,7 +674,6 @@ sh.addEventListener('input',e=>{const a=e.target.dataset.act;
   if(a==='rname'){const r=S.rooms.find(x=>x.id===sel?.r);if(r){r.name=e.target.value.trim()||r.name;draw(true)}}});
 sh.addEventListener('focusin',e=>{const a=e.target.dataset.act;if(a==='name'||a==='rname')snap()});
 $('#rep').addEventListener('click',e=>{if(e.target.closest('[data-copylist]')){copyText(shoppingText(),'Lista copiata');return}const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};wantPanel=true;lastTap=null;draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
-$('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
 function closeSel(){sel=null;wantPanel=false;lastTap=null}
 $('#rooms').addEventListener('click',()=>{closeSel();openRooms()});
@@ -698,8 +693,8 @@ $('#zfull').addEventListener('click',toggleFull);
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(applyView,120)});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
-  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;setMode('sel');draw();toast('Trascina i simboli dalla barra in basso')});
-function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
+  snap();S={nodes:[],tubes:[],seq:1,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;setMode('sel');draw();toast('Trascina i simboli dalla barra in basso')});
+function sync(){$('#scale').value=String(S.scale||0.5)}
 S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
 try{if(!localStorage.getItem(HELPKEY)){openHelp();localStorage.setItem(HELPKEY,'1')}}catch(e){}
 }
