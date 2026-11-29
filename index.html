@@ -273,10 +273,11 @@ function calc(){
     const lab=(x,i)=>RN[rl(x,i)]+' di '+L;
     ch.forEach((x,i)=>role[x.d.id]={r:rl(x,i),g:L,prev:i?ch[i-1].box:null,next:i<k-1?ch[i+1].box:null,k,i});
     add(tFl,ch[0].box,lab(ch[0],0));
+    const lsec=S.unified?2.5:1.5; /* se luci e prese sono sullo stesso interruttore, tutto il circuito va a 2,5 */
     for(let i=0;i<k-1;i++){const m=new Map();add(m,ch[i].box,lab(ch[i],i));add(m,ch[i+1].box,lab(ch[i+1],i+1));
-      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',1.5,2,m,ch[i].box])}
+      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',lsec,2,m,ch[i].box])}
     const m=new Map();add(m,last.box,lab(last,k-1));g.lamps.forEach(l=>add(m,l.id,'lampada '+l.name));
-    extra.push(['R','Ritorno '+L,'var(--R)','nero',1.5,1,m,last.box]);
+    extra.push(['R','Ritorno '+L,'var(--R)','nero',lsec,1,m,last.box]);
     if(k>=3)info.push(`La luce ${esc(L)} ha ${k} comandi: servono 2 deviatori (il primo e l'ultimo) e ${k-2} invertitor${k-2>1?'i':'e'} in mezzo.`)});
   const nets=[];const net=(key,label,col,cname,sec,n,uses,root)=>nets.push({key,label,col,cname,sec,n,uses,root,edges:new Set()});
   const hasP=tFp.size>0;const copy=m=>new Map([...m].map(([k,v])=>[k,v.slice()]));
@@ -503,6 +504,7 @@ function openShopping(){const p=$('#sheet'),rows=shoppingRows();
 
 /* ---------- quadro: proposta di composizione ---------- */
 const LOADA={forno:16,induz:16,lavast:16,lavatr:16,clima:16,boiler:16};
+const LOADNOTE={induz:'⚠ Verifica la potenza: i piani a induzione potenti (≥3,5 kW) richiedono 20–32A e cavo da 4–6 mm², non 16A/2,5.',forno:'Forni da incasso comuni ~2,5 kW stanno sui 16A; verifica la targa se è più potente.',clima:'Condizionatori grandi/multisplit possono richiedere più di 16A: verifica la potenza.',boiler:'Scaldabagni oltre ~3 kW richiedono più di 16A: verifica la potenza.'};
 function quadroData(){let nPrese=0,nLuci=0,nComandi=0;
   S.nodes.forEach(n=>{if(n.t==='L')nLuci++;else if(n.t==='F')n.dev.forEach(d=>{if(d.k==='cmd')nComandi++;else nPrese++})});
   const loads=[];S.rooms.forEach(r=>(r.loads||[]).forEach(k=>loads.push(k)));
@@ -510,7 +512,7 @@ function quadroData(){let nPrese=0,nLuci=0,nComandi=0;
   const cLuci=nLuci>0?Math.max(1,Math.ceil(nLuci/8)):0,cPrese=nPrese>0?Math.max(1,Math.ceil(nPrese/7)):0;
   for(let i=0;i<cLuci;i++)circuits.push({n:'Luci'+(cLuci>1?' '+(i+1):''),a:10,sec:1.5});
   for(let i=0;i<cPrese;i++)circuits.push({n:'Prese'+(cPrese>1?' '+(i+1):''),a:16,sec:2.5});
-  loads.forEach(k=>circuits.push({n:LOADS[k]||k,a:LOADA[k]||16,sec:2.5,ded:true}));
+  loads.forEach(k=>circuits.push({n:LOADS[k]||k,a:LOADA[k]||16,sec:2.5,ded:true,note:LOADNOTE[k]}));
   const nDiff=circuits.length===0?0:circuits.length<=1?1:Math.max(2,Math.ceil(circuits.length/4));
   const used=(circuits.length?2:0)+nDiff*2+circuits.length*2;
   const withSpare=Math.ceil(used*1.3),sizes=[12,18,24,36,54];
@@ -522,7 +524,7 @@ function quadroHTML(){const q=quadroData();
   h+=`<tr><th colspan="2" class="slh">Protezioni generali</th></tr>`+row('Interruttore generale (sezionatore) 2P','1');
   h+=`<tr><th colspan="2" class="slh">Salvavita · differenziali 30 mA tipo A</th></tr>`+row('Differenziale 2P · 25A · 30mA',q.nDiff);
   h+=`<tr><th colspan="2" class="slh">Circuiti · magnetotermici</th></tr>`;
-  q.circuits.forEach(c=>h+=row(`${esc(c.n)}${c.ded?' <span style="color:var(--acc)">(dedicato)</span>':''}`,`${c.a}A · cavo ${fs(c.sec)} mm²`));
+  q.circuits.forEach(c=>{h+=row(`${esc(c.n)}${c.ded?' <span style="color:var(--acc)">(dedicato)</span>':''}`,`${c.a}A · cavo ${fs(c.sec)} mm²`);if(c.note)h+=`<tr><td colspan="2" class="small" style="padding-top:0;color:var(--mut)">${esc(c.note)}</td></tr>`});
   h+='</tbody></table>';
   h+=`<p style="margin:10px 0 0"><b>Moduli:</b> ~${q.used} usati → serve un <b>centralino da ${q.panelSize} moduli</b> (con riserva per il futuro).</p>`;
   h+=`<p class="small">Conteggio: ~2 moduli per interruttore (1P+N o 2P). Proposta orientativa su ${q.nPrese} prese e ${q.nLuci} punti luce${q.loads.length?' + carichi dedicati ('+q.loads.map(k=>esc(LOADS[k]||k)).join(', ')+')':''}. Portate, differenziali e sezioni vanno verificati in base a potenza contrattuale, lunghezze e tipo di cavo: il dimensionamento del quadro spetta a un elettricista abilitato.</p>`;
