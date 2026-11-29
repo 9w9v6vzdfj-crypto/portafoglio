@@ -136,7 +136,13 @@ body.focus .topc{display:flex}
 .chk{display:flex;flex-wrap:wrap;gap:8px}
 .chk label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;margin:0}
 .rnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rnum.two{grid-template-columns:repeat(2,1fr)}
 .rnum label{color:var(--mut);font-size:13px}.rnum input{min-height:40px}
+.rlights{display:grid;gap:6px;margin:4px 0}
+.rlrow{display:flex;align-items:center;gap:8px}
+.rlrow .rln{font-size:13px;color:var(--mut);min-width:56px}
+.rlrow select{flex:1;min-height:40px}
+.rlrow .rm{flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--mut);font-size:18px;cursor:pointer}
 #toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -155,7 +161,7 @@ body.focus .topc{display:flex}
   <div class="cols">
     <div class="left">
       <p class="hint" id="hint"></p>
-      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🏠 Stanze</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div></div>
+      <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🧩 Progetta</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div></div>
       <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
         <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
         <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
@@ -166,7 +172,7 @@ body.focus .topc{display:flex}
       </div>
       <div class="opts">
         <label>1 quadretto =<select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
-        <button class="btn" id="rooms" title="Pianifica le stanze della casa">🏠 Stanze</button>
+        <button class="btn" id="rooms" title="Progetta le stanze e genera lo schema">🧩 Progettazione</button>
         <button class="btn" id="help" title="Guida: come disegnare, muoversi e pianificare">❓ Guida</button>
         <button class="btn" id="undo" title="Annulla l'ultima modifica">↶ Annulla</button>
         <button class="btn" id="redo" title="Rifai la modifica annullata">↷ Rifai</button>
@@ -212,6 +218,13 @@ const ROOMT={
 };
 const LVN={1:'Livello 1 · base',2:'Livello 2 · standard',3:'Livello 3 · domotico'};
 const dotOf=(type,lv)=>{const t=ROOMT[type]||ROOMT.altro,i=cl((lv||2)-1,0,2);return{p:t.p[i],l:t.l[i],c:t.c[i]}};
+/* prese 16A (bipasso/schuko) suggerite per tipo; il resto delle prese sono 10A */
+const P16={ingresso:0,soggiorno:1,cucina:2,camera:1,cameretta:0,bagno:1,corridoio:0,studio:1,lavanderia:1,garage:1,esterno:0,altro:1};
+/* da l punti luce e c comandi totali ricava quanti punti comanda ciascuna luce (1=interruttore,2=deviata,3+=invertita) */
+function lightsFrom(l,c){l=Math.max(0,l|0);c=Math.max(0,c|0);if(!l)return[];const a=Array(l).fill(1);let ex=Math.max(0,c-l),i=0;while(ex>0&&!a.every(v=>v>=4)){if(a[i%l]<4){a[i%l]++;ex--}i++}return a}
+const dotOf2=(type,lv)=>{const t=ROOMT[type]||ROOMT.altro,i=cl((lv||2)-1,0,2);return{p10:t.p[i],p16:P16[type]??0,lights:lightsFrom(t.l[i],t.c[i])}};
+/* migra una stanza vecchia (p,l,c) al nuovo modello (p10,p16,lights) senza perdere dati */
+function normRoom(r){if(!r)return r;if(!Array.isArray(r.lights))r.lights=lightsFrom(r.l||0,r.c||0);if(r.p10==null)r.p10=r.p||0;if(r.p16==null)r.p16=0;if(!Array.isArray(r.loads))r.loads=[];return r}
 let S,hist=[],redo=[],mode='sel',sel=null,pend=null,hi=null,drag=null,R=null,clrArm=0;
 const HELPKEY='impianto-fili-help1';
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
@@ -227,7 +240,7 @@ function example(){const s={nodes:[],tubes:[],seq:100,scale:0.5};
   a('s3','F',400,820,'S3',{dev:[{id:'a5',k:'cmd',l:'l1'},{id:'a6',k:'p16'}]});
   [['q','d1',25],['d1','l1',20],['d1','s1',20],['d1','s2',20],['d1','s3',20]].forEach(([x,y,d],i)=>s.tubes.push({id:'t'+i,a:x,b:y,d}));
   s.rooms=[];return s}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes)){if(!Array.isArray(j.rooms))j.rooms=[];return j}}catch(e){}return example()}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.nodes)){if(!Array.isArray(j.rooms))j.rooms=[];j.rooms.forEach(normRoom);return j}}catch(e){}return example()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();redo.length=0}
 const N=id=>S.nodes.find(n=>n.id===id);
@@ -363,7 +376,7 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
   if(S.rooms.length){const tot={p:0,l:0,c:0,sc:0,ded:0};
     const rows=S.rooms.map(rm=>{const q=predispo(rm);tot.p+=q.p;tot.l+=q.l;tot.c+=q.c;tot.sc+=q.der+q.frutti;tot.ded+=q.loads.length;
       const ld=q.loads.length?`<br>Linee dedicate: ${q.loads.map(k=>esc(LOADS[k]||k)).join(', ')}`:'';
-      return`<div class="bx"><h4 class="bxh">${esc(rm.name)} <span>${esc(ROOMT[rm.type]?.n||'')} · ${esc(LVN[rm.level])}</span></h4><p>${q.p} prese · ${q.l} punti luce · ${q.c} comandi<br>Scatole: 1 derivazione + ${q.frutti} frutti · dorsale dal quadro Ø25, diramazioni Ø20${ld}</p></div>`}).join('');
+      return`<div class="bx"><h4 class="bxh">${esc(rm.name)} <span>${esc(ROOMT[rm.type]?.n||'')} · ${esc(LVN[rm.level])}</span></h4><p>${q.p} prese (${q.p10}×10A${q.p16?` · ${q.p16}×16A`:''}) · ${q.l} punti luce · ${q.c} comandi${q.multi?` (${q.multi} da più punti)`:''}<br>Scatole: 1 derivazione + ${q.frutti} frutti · dorsale dal quadro Ø25, diramazioni Ø20${ld}</p></div>`}).join('');
     h+=`<div class="card"><h2 style="margin-top:0">Predisposizione per stanza</h2>${rows}<p style="margin:8px 0 0"><b>Totale casa:</b> ${tot.p} prese, ${tot.l} punti luce, ${tot.c} comandi, ${tot.sc} scatole, ${tot.ded} linee dedicate.</p><p class="small">Dotazione orientativa secondo i livelli CEI 64‑8: regola i numeri stanza per stanza secondo le esigenze del cliente, poi usa “Genera schema” per metterli sul foglio.</p></div>`}
   h+=`<div class="card"><h2 style="margin-top:0">Tubo per tubo</h2>${S.tubes.length?`<ul class="tubes">${S.tubes.map(t=>{const f=r.fill[t.id];return`<li><button class="tl" data-ht="${t.id}"><span>${esc(nm(t.a))} – ${esc(nm(t.b))}</span><span class="tag${f.ok?'':' bad'}">Ø${t.d} · ${f.n} fili</span></button>${wiresHTML(t.id)}</li>`}).join('')}</ul>`:'<p class="okmsg">Nessun tubo ancora: usa il tasto Tubo.</p>'}</div>`;
   const ord={Q:0,D:1,F:2,L:3};const ns=S.nodes.slice().sort((a,b)=>ord[a.t]-ord[b.t]||a.name.localeCompare(b.name,'it',{numeric:true}));
@@ -389,8 +402,11 @@ function panel(){const p=$('#sheet');if(!sel||!wantPanel){p.hidden=true;return}l
     <label>Nome <input type="text" data-act="rname" value="${esc(r.name)}" maxlength="22"></label>
     <label>Tipo <select data-act="rtype">${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}"${k===r.type?' selected':''}>${v.n}</option>`).join('')}</select></label>
     <label>Livello impianto <select data-act="rlevel">${[1,2,3].map(l=>`<option value="${l}"${l==r.level?' selected':''}>${LVN[l]}</option>`).join('')}</select></label>
-    <h4>Dotazione (modificabile)</h4>
-    <div class="rnum"><label>Prese<input type="number" inputmode="numeric" min="0" max="40" data-act="rp" value="${r.p}"></label><label>Punti luce<input type="number" inputmode="numeric" min="0" max="30" data-act="rl" value="${r.l}"></label><label>Comandi<input type="number" inputmode="numeric" min="0" max="30" data-act="rc" value="${r.c}"></label></div>
+    <h4>Prese (modificabile)</h4>
+    <div class="rnum two"><label>Prese 10A<input type="number" inputmode="numeric" min="0" max="40" data-act="rp10" value="${r.p10||0}"></label><label>Prese 16A<input type="number" inputmode="numeric" min="0" max="40" data-act="rp16" value="${r.p16||0}"></label></div>
+    <h4>Punti luce — da quanti punti si accende</h4>
+    <div class="rlights">${(r.lights||[]).map((n,i)=>`<div class="rlrow"><span class="rln">Luce ${i+1}</span><select data-act="rlpts" data-i="${i}">${[1,2,3,4].map(k=>`<option value="${k}"${k===n?' selected':''}>${k===1?'1 punto · interruttore':k===2?'2 punti · deviata':k+' punti · invertita'}</option>`).join('')}</select><button class="rm" data-act="rldel" data-i="${i}" aria-label="Togli luce">×</button></div>`).join('')||'<p class="small" style="margin:4px 0">Nessun punto luce. Aggiungine uno qui sotto.</p>'}</div>
+    <button class="btn" data-act="rladd" style="width:100%;justify-content:center;margin-top:6px">+ Aggiungi punto luce</button>
     <h4>Carichi dedicati</h4><div class="chk">${Object.entries(LOADS).map(([k,v])=>`<label><input type="checkbox" data-act="rload" data-k="${k}"${r.loads.includes(k)?' checked':''}>${esc(v)}</label>`).join('')}</div>
     <button class="genbtn" data-act="genone">Genera lo schema di questa stanza</button>
     <button class="del" data-act="delroom">Elimina questa stanza</button>`}
@@ -418,20 +434,35 @@ function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
 
 /* ---------- stanze ---------- */
 function autoRect(i){const cols=3,cw=600,ch=460,gx=60,gy=120,c=i%cols,r=Math.floor(i/cols);return{x:gx+c*cw,y:gy+r*ch,w:cw-70,h:ch-90}}
-function addRoom(type,rect){const d=dotOf(type,2),base=ROOMT[type]?.n||'Stanza';let name=base,k=2;while(S.rooms.some(x=>x.name===name))name=base+' '+k++;
-  const rc=rect||autoRect(S.rooms.length),r={id:uid(),type,level:2,name,x:rc.x,y:rc.y,w:rc.w,h:rc.h,p:d.p,l:d.l,c:d.c,loads:(ROOMT[type]?.dl||[]).slice()};
+function addRoom(type,rect){const d=dotOf2(type,2),base=ROOMT[type]?.n||'Stanza';let name=base,k=2;while(S.rooms.some(x=>x.name===name))name=base+' '+k++;
+  const rc=rect||autoRect(S.rooms.length),r={id:uid(),type,level:2,name,x:rc.x,y:rc.y,w:rc.w,h:rc.h,p10:d.p10,p16:d.p16,lights:d.lights.slice(),loads:(ROOMT[type]?.dl||[]).slice()};
   S.rooms.push(r);return r}
-function predispo(r){const boxesP=Math.max(r.p>0?Math.ceil(r.p/3):0,0),boxesC=r.c>0?1:0;
-  return{p:r.p,l:r.l,c:r.c,der:1,frutti:boxesP+boxesC,loads:(r.loads||[])}}
+function predispo(r){normRoom(r);const np=(r.p10||0)+(r.p16||0),lights=r.lights||[];
+  const cmd=lights.reduce((s,n)=>s+n,0),nl=lights.length;
+  const multi=lights.filter(n=>n>=2),singles=lights.filter(n=>n===1).length;
+  const cmdBoxes=multi.reduce((s,n)=>s+n,0)+(singles?Math.ceil(singles/3):0);
+  const boxesP=np>0?Math.ceil(np/3):0;
+  return{p:np,p10:r.p10||0,p16:r.p16||0,l:nl,c:cmd,multi:multi.length,der:1,frutti:boxesP+cmdBoxes,loads:(r.loads||[])}}
 function buildRoom(r,q){const m=42,sx=v=>cl(sn(v),40,MX),sy=v=>cl(sn(v),40,MY);
   const mk=(t,x,y,o)=>{const n=Object.assign({id:uid(),t,x:sx(x),y:sy(y),name:nextName(t),mod:3,dev:[],with:null,room:r.id},o||{});S.nodes.push(n);return n};
   const tube=(a,b,d)=>{if(a&&b&&a!==b&&!S.tubes.some(t=>(t.a===a&&t.b===b)||(t.a===b&&t.b===a)))S.tubes.push({id:uid(),a,b,d})};
-  const D=mk('D',r.x+m,r.y+m);tube(q.id,D.id,25);
-  const Ls=[];for(let i=0;i<r.l;i++){const L=mk('L',r.x+r.w*(i+1)/(r.l+1),r.y+r.h*0.30);Ls.push(L);tube(D.id,L.id,20)}
-  if(r.c>0){const mod=r.c<=3?3:r.c<=4?4:6,fc=mk('F',r.x+m,r.y+r.h-m,{mod});
-    for(let i=0;i<r.c;i++)fc.dev.push({id:uid(),k:'cmd',l:Ls.length?Ls[i%Ls.length].id:null});tube(D.id,fc.id,20)}
-  let rem=r.p;const nb=Math.max(1,Math.ceil(r.p/3));for(let j=0;j<nb&&rem>0;j++){const take=Math.min(3,rem),fp=mk('F',r.x+r.w*(j+1)/(nb+1),r.y+r.h*0.62,{mod:3});
-    for(let i=0;i<take;i++)fp.dev.push({id:uid(),k:'p10'});tube(D.id,fp.id,20);rem-=take}
+  normRoom(r);const D=mk('D',r.x+m,r.y+m);tube(q.id,D.id,25);
+  const lights=r.lights||[];
+  /* 1) punti luce lungo la fascia alta */
+  const Ls=lights.map((pts,i)=>{const L=mk('L',r.x+r.w*(i+1)/(lights.length+1),r.y+r.h*0.28);tube(D.id,L.id,20);return{id:L.id,pts}});
+  /* 2) comandi: i deviatori/invertitori di una stessa luce vanno in scatole DIVERSE; gli interruttori semplici si raggruppano a 3 per scatola */
+  const slots=[],singles=[];
+  Ls.forEach(({id,pts})=>{if(pts<=1)singles.push({l:id});else for(let k=0;k<pts;k++)slots.push([{l:id}])});
+  for(let i=0;i<singles.length;i+=3)slots.push(singles.slice(i,i+3));
+  const nc=slots.length;
+  slots.forEach((cmds,j)=>{const x=r.x+r.w*(nc<=1?0.5:0.12+0.76*j/(nc-1)),mod=cmds.length<=3?3:cmds.length<=4?4:6;
+    const fc=mk('F',x,r.y+r.h*0.82,{mod});cmds.forEach(c=>fc.dev.push({id:uid(),k:'cmd',l:c.l}));tube(D.id,fc.id,20)});
+  /* 3) prese 10A e 16A, a 3 moduli per scatola, fascia centrale */
+  const prese=[...Array(r.p10||0).fill('p10'),...Array(r.p16||0).fill('p16')];
+  const nb=prese.length?Math.ceil(prese.length/3):0;
+  for(let j=0;j<nb;j++){const take=prese.slice(j*3,j*3+3),x=r.x+r.w*(nb<=1?0.5:0.15+0.7*j/(nb-1));
+    const fp=mk('F',x,r.y+r.h*0.55,{mod:3});take.forEach(k=>fp.dev.push({id:uid(),k}));tube(D.id,fp.id,20)}
+  /* 4) carichi dedicati sul bordo destro, alimentati dal quadro */
   (r.loads||[]).forEach((k,idx)=>{const fd=mk('F',r.x+r.w-m,r.y+m+idx*62,{mod:4,dev:[{id:uid(),k:'sch'}]});fd.name=LOADS[k]||fd.name;tube(q.id,fd.id,25)})}
 function genSchema(onlyId){snap();
   if(!onlyId){S.nodes=[];S.tubes=[]}
@@ -442,11 +473,12 @@ function genSchema(onlyId){snap();
   sel=null;setMode('sel');fitView();draw();toast('Schema generato (puoi annullare)')}
 function delRoom(id){snap();S.rooms=S.rooms.filter(x=>x.id!==id);const ids=S.nodes.filter(n=>n.room===id).map(n=>n.id);
   S.nodes=S.nodes.filter(n=>n.room!==id);S.tubes=S.tubes.filter(t=>!ids.includes(t.a)&&!ids.includes(t.b));sel=null}
-function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🏠 Stanze della casa</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
-  if(S.rooms.length)h+=`<ul class="rlist">${S.rooms.map(r=>`<li><button class="rli" data-act="editroom" data-r="${r.id}"><span class="rn">${esc(r.name)}</span><span class="rt">${esc(ROOMT[r.type]?.n||'')} · L${r.level} · ${r.p}P ${r.l}L ${r.c}C</span></button></li>`).join('')}</ul>`;
+function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🧩 Progettazione</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
+  if(S.rooms.length)h+=`<ul class="rlist">${S.rooms.map(r=>{normRoom(r);const np=(r.p10||0)+(r.p16||0),nl=(r.lights||[]).length,nc=(r.lights||[]).reduce((s,n)=>s+n,0);return`<li><button class="rli" data-act="editroom" data-r="${r.id}"><span class="rn">${esc(r.name)}</span><span class="rt">${esc(ROOMT[r.type]?.n||'')} · L${r.level} · ${np}P ${nl}L ${nc}C</span></button></li>`}).join('')}</ul>`;
   else h+=`<p class="small">Nessuna stanza. Aggiungine una qui sotto (compare sul foglio), oppure usa lo strumento “Stanza” per disegnarne il contorno nei punti giusti.</p>`;
   h+=`<label>Aggiungi stanza <select data-act="addroom"><option value="">scegli il tipo…</option>${Object.entries(ROOMT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>`;
-  if(S.rooms.length)h+=`<button class="genbtn" data-act="genall">⚡ Genera lo schema di tutte le stanze</button><p class="small">Crea quadro, scatole, punti luce e tubi suggeriti in base a tipo, livello ed esigenze. Poi sposti e sistemi a mano. Sostituisce il disegno attuale (si può annullare).</p>`;
+  if(S.rooms.length)h+=`<p class="small" style="margin:4px 0 0">P = prese · L = punti luce · C = comandi. Tocca una stanza per impostare prese 10A/16A e da quanti punti accendere ogni luce.</p>`;
+  if(S.rooms.length)h+=`<button class="genbtn" data-act="genall">⚡ Genera lo schema di tutte le stanze</button><p class="small">Crea quadro, scatole, punti luce, <b>deviatori/invertitori</b> e tubi già collegati in base a quello che hai indicato. Poi sposti e sistemi a mano. Sostituisce il disegno attuale (si può annullare).</p>`;
   p.innerHTML=h;p.hidden=false}
 
 /* ---------- guida ---------- */
@@ -467,10 +499,10 @@ function openHelp(){const p=$('#sheet');
   <h4>Muoversi sul foglio</h4>
   <ul class="steps"><li><b>Zoom</b>: pizzica con due dita, rotellina del mouse, o i tasti + / −.</li>
   <li><b>Spostati</b>: trascina un punto vuoto del foglio. Il tasto <b>⤢</b> inquadra tutto.</li></ul>
-  <h4>Pianificare con le 🏠 Stanze</h4>
-  <ul class="steps"><li>Apri <b>🏠 Stanze</b> e aggiungi i locali, oppure disegnane il contorno con lo strumento <b>Stanza</b>.</li>
-  <li>Per ognuno scegli <b>livello</b> ed esigenze: l'app propone prese, luci e comandi (norma CEI 64‑8).</li>
-  <li><b>Genera schema</b> mette tutto sul foglio; poi trascini la stanza dalla linguetta col nome e la allarghi dagli angoli.</li></ul>
+  <h4>Pianificare con la 🧩 Progettazione</h4>
+  <ul class="steps"><li>Apri <b>🧩 Progettazione</b> e aggiungi i locali (camera, bagno, cucina…), oppure disegnane il contorno con lo strumento <b>Stanza</b>.</li>
+  <li>Per ogni stanza indica <b>prese 10A e 16A</b> e i <b>punti luce</b>, scegliendo per ciascuno da quanti punti si accende (1 interruttore, 2 deviata, 3+ invertita). Aggiungi i carichi dedicati (forno, lavatrice…).</li>
+  <li><b>Genera schema</b> mette tutto sul foglio con deviatori e tubi già giusti; poi trascini la stanza dalla linguetta col nome, la allarghi dagli angoli e sposti i singoli punti dove vuoi.</li></ul>
   <h4>Legenda dei simboli</h4>
   <div class="legend">${items.map(it=>`<div class="lg"><svg viewBox="${it.vb}">${it.g}</svg><span>${it.t}</span></div>`).join('')}</div>
   <button class="genbtn" data-act="close">Ho capito</button></div>`;
@@ -652,6 +684,8 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='genall'){genSchema();return}
   if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
   if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
+  if(a==='rladd'){const r=sel?.r&&S.rooms.find(x=>x.id===sel.r);if(r){snap();normRoom(r);r.lights.push(1);draw()}return}
+  if(a==='rldel'){const r=sel?.r&&S.rooms.find(x=>x.id===sel.r);if(r){snap();normRoom(r);r.lights.splice(+b.dataset.i,1);draw()}return}
   const n=sel?.n&&N(sel.n);if(!n)return;
   if(a==='adddev'){snap();const k=b.dataset.k,d={id:uid(),k};if(k==='cmd'){const l=S.nodes.find(x=>x.t==='L');d.l=l?l.id:null}n.dev.push(d);draw()}
   if(a==='rmdev'){snap();n.dev=n.dev.filter(d=>d.id!==b.dataset.d);draw()}
@@ -661,9 +695,10 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
   if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
-    if(a==='rtype'){r.type=v;const d=dotOf(r.type,r.level);r.p=d.p;r.l=d.l;r.c=d.c;r.loads=(ROOMT[r.type]?.dl||[]).slice()}
-    else if(a==='rlevel'){r.level=+v;const d=dotOf(r.type,r.level);r.p=d.p;r.l=d.l;r.c=d.c}
-    else if(a==='rp')r.p=cl(+v||0,0,40);else if(a==='rl')r.l=cl(+v||0,0,30);else if(a==='rc')r.c=cl(+v||0,0,30);
+    if(a==='rtype'){r.type=v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();r.loads=(ROOMT[r.type]?.dl||[]).slice();draw();return}
+    else if(a==='rlevel'){r.level=+v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();draw();return}
+    else if(a==='rp10')r.p10=cl(+v||0,0,40);else if(a==='rp16')r.p16=cl(+v||0,0,40);
+    else if(a==='rlpts'){const i=+e.target.dataset.i;if(r.lights[i]!=null)r.lights[i]=cl(+v||1,1,4)}
     else if(a==='rload'){const k=e.target.dataset.k;if(e.target.checked){if(!r.loads.includes(k))r.loads.push(k)}else r.loads=r.loads.filter(x=>x!==k)}
     draw();return}
   if(a==='dia'){const t=S.tubes.find(x=>x.id===sel.t);if(t)t.d=+v}
