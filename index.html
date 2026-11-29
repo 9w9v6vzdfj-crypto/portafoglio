@@ -141,6 +141,10 @@ body.focus .topc{display:flex}
 .rlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
 .rli{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;background:var(--paper);color:var(--ink);width:100%;font:inherit}
 .rli .rn{font-weight:700;flex:1}.rli .rt{font-size:13px;color:var(--mut);white-space:nowrap}
+.blist{display:grid;gap:8px;margin:4px 0}
+.blk{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%;font:inherit;cursor:pointer}
+.blk:active{background:var(--acc2)}
+.blk .bln{font-weight:700}.blk .bld{font-size:13px;color:var(--mut)}
 .genbtn{min-height:50px;width:100%;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:700 16px "Archivo",sans-serif;cursor:pointer;margin:12px 0 2px}
 .chk{display:flex;flex-wrap:wrap;gap:8px}
 .chk label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;margin:0}
@@ -176,6 +180,7 @@ body.focus .topc{display:flex}
         <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
         <button class="pt" data-add="D" title="Trascina sul foglio per mettere una derivazione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Deriv.</button>
         <button class="pt" data-add="L" title="Trascina sul foglio per mettere un punto luce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Luce</button>
+        <button class="pt" id="blocks" title="Inserisci un pezzo già cablato (luce da 2/3 punti, doppia presa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Blocchi</button>
         <button class="pt mode" data-mode="tube" aria-pressed="false" title="Collega due scatole con un tubo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
         <button class="pt mode" data-mode="room" aria-pressed="false" title="Disegna il contorno di una stanza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
       </div>
@@ -505,9 +510,10 @@ function openHelp(){const p=$('#sheet');
   ];
   const h=`<div class="sh"><b>❓ Guida rapida</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div><div class="help">
   <h4>Disegnare l'impianto</h4>
-  <ol class="steps"><li>Scegli uno strumento in alto (Quadro, Scatola, Punto luce…) e <b>tocca il foglio</b> dove vuoi metterlo.</li>
-  <li>Con <b>Tubo</b> tocca prima una scatola e poi un'altra: nasce il tubo che le collega.</li>
-  <li>Con <b>Sposta / apri</b> tocca un elemento per aprirlo (prese, comandi, diametro…) o trascinalo per spostarlo.</li></ol>
+  <ol class="steps"><li><b>Trascina</b> un simbolo dalla barra in basso (Quadro, Scatola, Luce) sul foglio.</li>
+  <li><b>Collega</b>: tocca una scatola e trascina il <b>pallino arancione</b> su un'altra scatola → nasce il tubo. (Oppure lo strumento <b>Tubo</b>: tocca due scatole.)</li>
+  <li>Tocca una scatola: compaiono i <b>tasti rapidi</b> (+ presa, + scatola collegata, + luce…) per costruire al volo. <b>Doppio tocco</b> apre le impostazioni (prese, comandi, diametro…); trascina un elemento per spostarlo.</li>
+  <li><b>🧱 Blocchi</b> inserisce pezzi già cablati (luce da 2/3 punti, doppia presa): compaiono al centro, poi li trascini in posizione e i tubi li sistemi come servono.</li></ol>
   <h4>Muoversi sul foglio</h4>
   <ul class="steps"><li><b>Zoom</b>: pizzica con due dita, rotellina del mouse, o i tasti + / −.</li>
   <li><b>Spostati</b>: trascina un punto vuoto del foglio. Il tasto <b>⤢</b> inquadra tutto.</li></ul>
@@ -571,6 +577,32 @@ function quadroHTML(){const q=quadroData();
   return h}
 function openQuadro(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>⚡ Il quadro</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>${quadroHTML()}`;p.hidden=false}
 
+/* ---------- blocchi pronti: sotto-impianti già cablati ---------- */
+const BLOCKS={
+  luce3:{n:'Luce da 3 punti (invertita)',sw:3,d:'2 deviatori + 1 invertitore: stessa luce accesa da 3 posti'},
+  luce2:{n:'Luce da 2 punti (deviata)',sw:2,d:'2 deviatori: stessa luce accesa da 2 posti'},
+  luce1:{n:'Luce da 1 punto',sw:1,d:'1 interruttore accende 1 luce'},
+  presa2:{n:'Doppia presa',prese:2,d:'una scatola frutti con 2 prese'},
+  presa3:{n:'Tripla presa',prese:3,d:'una scatola frutti con 3 prese'}
+};
+function openBlocks(){const p=$('#sheet');let h=`<div class="sh"><b>🧱 Blocchi pronti</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+  <p class="small" style="margin:2px 0 10px">Pezzi già cablati e corretti. Toccane uno: compare al centro del foglio, poi lo trascini dove vuoi. I tubi sono un giro di partenza: spostali o rifalli come servono davvero — i fili si ricalcolano da soli.</p>
+  <div class="blist">${Object.entries(BLOCKS).map(([k,v])=>`<button class="blk" data-act="pickblock" data-blk="${k}"><span class="bln">${esc(v.n)}</span><span class="bld">${esc(v.d)}</span></button>`).join('')}</div>`;
+  p.innerHTML=h;p.hidden=false}
+function placeBlock(key){const spec=BLOCKS[key];if(!spec)return;snap();
+  const cx=cl(sn(view.x+view.w/2),80,MX-80),cy=cl(sn(view.y+view.h/2),140,MY-140);
+  const q=S.nodes.find(n=>n.t==='Q');
+  const add=(t,dx,dy,o)=>{const n=Object.assign({id:uid(),t,x:cl(sn(cx+dx),40,MX),y:cl(sn(cy+dy),40,MY),name:nextName(t),mod:3,dev:[],with:null},o||{});S.nodes.push(n);return n};
+  const tube=(a,b,d)=>{if(a&&b&&a!==b&&!S.tubes.some(t=>(t.a===a&&t.b===b)||(t.a===b&&t.b===a)))S.tubes.push({id:uid(),a,b,d:d||20})};
+  let focus;
+  if(spec.sw!=null){const D=add('D',0,0);if(q)tube(q.id,D.id,25);
+    const L=add('L',0,-150);tube(D.id,L.id,20);
+    const xs=spec.sw===1?[0]:spec.sw===2?[-110,110]:[-150,0,150];
+    xs.forEach((dx,i)=>{const F=add('F',dx,150+(spec.sw===3&&i===1?26:0));F.dev.push({id:uid(),k:'cmd',l:L.id});tube(D.id,F.id,20)});
+    focus=D}
+  else{const F=add('F',0,0,{mod:spec.prese>=3?4:3});for(let i=0;i<spec.prese;i++)F.dev.push({id:uid(),k:'p10'});if(q)tube(q.id,F.id,20);focus=F}
+  $('#sheet').hidden=true;sel={n:focus.id};wantPanel=false;lastTap=null;setMode('sel');draw();
+  toast(spec.n+(q?' — trascinalo in posizione':' — collega al quadro trascinando'))}
 /* ---------- interazione ---------- */
 const sv=$('#cv');
 function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
@@ -713,6 +745,7 @@ palette.addEventListener('pointerup',e=>{if(!pdrag||e.pointerId!==pdrag.pid)retu
   if(inside)placeNodeAt(g.type,e.clientX,e.clientY);else if(!g.moved)placeNodeCenter(g.type)});
 palette.addEventListener('pointercancel',killGhost);
 palette.addEventListener('click',e=>{const tile=e.target.closest('.pt[data-mode]');if(!tile)return;const m=tile.dataset.mode;setMode(mode===m?'sel':m)});
+$('#blocks').addEventListener('click',()=>{deselect();openBlocks()});
 $('#quickbar').addEventListener('click',e=>{const b=e.target.closest('button[data-qa]');if(!b||!sel?.n)return;const n=N(sel.n);if(!n)return;const a=b.dataset.qa;
   if(a==='qopen'){openPanelFor({n:n.id});return}
   snap();
@@ -726,6 +759,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='copylist'){copyText(shoppingText(),'Lista copiata');return}
   if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);deselect();return}
   if(a==='editroom'){openPanelFor({r:b.dataset.r});return}
+  if(a==='pickblock'){placeBlock(b.dataset.blk);return}
   if(a==='genall'){genSchema();return}
   if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
   if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
