@@ -35,6 +35,15 @@ h4{font-size:16px;margin:16px 0 6px}
 .tools button,.btn{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:600 15px "Archivo",sans-serif;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tools svg{width:20px;height:20px;flex:none}
+/* palette dei simboli (trascinabili sul foglio) */
+#palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pt{flex:none;min-width:64px;min-height:58px;padding:7px 6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px "Archivo",sans-serif;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;white-space:nowrap}
+.pt svg{width:24px;height:24px;flex:none}
+.pt:active{background:var(--bg)}
+.pt.mode{cursor:pointer}
+.pt.mode[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ghost{position:fixed;z-index:200;pointer-events:none;width:54px;height:54px;transform:translate(-50%,-50%);background:var(--ink);color:var(--paper);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #0006;opacity:.96}
+.ghost svg{width:28px;height:28px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hint{font-size:14px;color:var(--mut);margin:0 0 8px;min-height:21px}
 .sheetwrap{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
@@ -48,11 +57,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ctl button:active{background:var(--bg)}
 /* schermo intero (modalità disegno a tutto schermo) */
 body.focus{overflow:hidden}
-body.focus .tools{position:fixed;left:0;right:0;top:0;z-index:70;margin:0;padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-left)) 8px;background:var(--bg);box-shadow:0 2px 12px #0004;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
-body.focus .tools button{flex:none}
-body.focus .sheetwrap{position:fixed;left:0;right:0;bottom:0;top:calc(58px + env(safe-area-inset-top));z-index:60;border-radius:0;border:0;border-top:1px solid var(--line)}
+body.focus .sheetwrap{position:fixed;inset:0;z-index:60;border-radius:0;border:0}
 body.focus #cv{aspect-ratio:auto;height:100%}
-body.focus .ctl{display:flex}
+body.focus #palette{position:fixed;left:0;right:0;bottom:0;z-index:70;margin:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -2px 14px #0005}
+body.focus .zoomc{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.focus .ctl{display:flex;bottom:calc(76px + env(safe-area-inset-bottom))}
 .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:15px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 .opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
@@ -140,17 +149,16 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
   <p class="lead">Disegna quadro, scatole e tubi corrugati come sono (o saranno) nei muri. Per ogni tubo ti dico quali fili infilare, per ogni scatola cosa collegare. Tocca una scatola per riempirla di prese e comandi.</p>
   <div class="cols">
     <div class="left">
-      <div class="tools" id="tools" role="toolbar" aria-label="Strumenti">
-        <button data-mode="sel" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-3 6z"/></svg>Sposta / apri</button>
-        <button data-mode="Q" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
-        <button data-mode="F" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola frutti</button>
-        <button data-mode="D" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Derivazione</button>
-        <button data-mode="L" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Punto luce</button>
-        <button data-mode="tube" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
-        <button data-mode="room" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
-      </div>
       <p class="hint" id="hint"></p>
       <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div></div>
+      <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
+        <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
+        <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
+        <button class="pt" data-add="D" title="Trascina sul foglio per mettere una derivazione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Deriv.</button>
+        <button class="pt" data-add="L" title="Trascina sul foglio per mettere un punto luce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Luce</button>
+        <button class="pt mode" data-mode="tube" aria-pressed="false" title="Collega due scatole con un tubo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
+        <button class="pt mode" data-mode="room" aria-pressed="false" title="Disegna il contorno di una stanza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="4" width="18" height="16" rx="1"/></svg>Stanza</button>
+      </div>
       <div class="opts">
         <label><input type="checkbox" id="uni"> Luci e prese sullo stesso interruttore del quadro</label>
         <label>1 quadretto = <select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
@@ -180,7 +188,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina il foglio (anche sopra una stanza) per spostarti; due dita o rotellina per lo zoom. Tocca un elemento per aprirlo, trascina un nodo per spostarlo, una stanza dalla linguetta col nome.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
+const HINT={sel:'Trascina un simbolo dalla barra in basso sul foglio per aggiungerlo. Trascina il foglio per spostarti (due dita o rotellina = zoom); tocca un elemento per aprirlo, trascina un nodo per spostarlo.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -340,7 +348,7 @@ function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g"
       g=`<rect x="${-w/2}" y="-24" width="${w}" height="48" rx="7" class="nf"/>${m}`}
     const hr=n.t==='F'?n.mod*14+22:48;
     h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text></g>`});
-  if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Foglio vuoto: comincia dal tasto Quadro</text>`;
+  if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Trascina i simboli dalla barra in basso</text>`;
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(r){const hs=cl(view.w*0.028,15,70);
     [['nw',r.x,r.y],['ne',r.x+r.w,r.y],['sw',r.x,r.y+r.h],['se',r.x+r.w,r.y+r.h]].forEach(([k,hx,hy])=>{
       h+=`<g data-rh="${k}" data-r="${r.id}"><rect x="${hx-hs}" y="${hy-hs}" width="${hs*2}" height="${hs*2}" class="rm-hit"/><rect x="${hx-hs*0.46}" y="${hy-hs*0.46}" width="${hs*0.92}" height="${hs*0.92}" rx="4" class="rm-h"/></g>`})}}
@@ -491,7 +499,7 @@ function fitView(){const ar=curAR();const pts=[];
   let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});
   const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/ar),MINW,WORLD.w),hh=w*ar;
   view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
-function setMode(m){mode=m;pend=null;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]}
+function setMode(m){mode=m;pend=null;document.querySelectorAll('#palette .pt[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]||HINT.sel}
 sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size>=2){drag=null;pan=null;roomDraft=null;const q=[...pointers.values()];
@@ -503,8 +511,6 @@ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catc
     if(!pend){pend=id;draw(true);toast('Ora tocca la seconda');return}
     if(pend!==id){if(S.tubes.some(t=>(t.a===pend&&t.b===id)||(t.a===id&&t.b===pend)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:pend,b:id,d:20});toast('Tubo creato')}}
     pend=null;draw(true);return}
-  if(mode!=='sel'){if(gn||gt)return;if(mode==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
-    snap();const n={id:uid(),t:mode,x:cl(sn(p.x),40,MX),y:cl(sn(p.y),40,MY),name:nextName(mode),mod:3,dev:[],with:null};S.nodes.push(n);sel=null;draw();return}
   const gh=e.target.closest('[data-rh]'),grg=e.target.closest('[data-rg]'),gr=e.target.closest('[data-r]');
   const startMove=id=>{const r=S.rooms.find(x=>x.id===id);if(r)roomMove={id,sx:p.x,sy:p.y,ox:r.x,oy:r.y,lx:r.x,ly:r.y,moved:false,snapped:false,kids:S.nodes.filter(n=>n.room===id).map(n=>n.id)}};
   if(gh){roomResize={id:gh.dataset.r,k:gh.dataset.rh,snapped:false}}
@@ -554,7 +560,27 @@ sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.
 $('#zin').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.3)});
 $('#zout').addEventListener('click',()=>{const r=sv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.3)});
 $('#zfit').addEventListener('click',fitView);
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.mode)setMode(b.dataset.mode)});
+/* --- palette: trascina un simbolo sul foglio per crearlo --- */
+function c2w(cx,cy){const p=sv.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(sv.getScreenCTM().inverse())}
+function placeNodeAt(type,cx,cy){const r=sv.getBoundingClientRect();const x=cl(cx,r.left+2,r.right-2),y=cl(cy,r.top+2,r.bottom-2),w=c2w(x,y);
+  if(type==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
+  snap();const n={id:uid(),t:type,x:cl(sn(w.x),40,MX),y:cl(sn(w.y),40,MY),name:nextName(type),mod:3,dev:[],with:null};S.nodes.push(n);sel=null;draw();toast((TN[type]||'Elemento')+' aggiunt'+(type==='L'?'o':'a'))}
+function placeNodeCenter(type){const r=sv.getBoundingClientRect();placeNodeAt(type,r.left+r.width/2,r.top+r.height/2)}
+const palette=$('#palette');let pdrag=null;
+function killGhost(){if(pdrag&&pdrag.ghost&&pdrag.ghost.parentNode)pdrag.ghost.parentNode.removeChild(pdrag.ghost);pdrag=null}
+palette.addEventListener('pointerdown',e=>{const tile=e.target.closest('.pt[data-add]');if(!tile)return;e.preventDefault();
+  try{tile.setPointerCapture(e.pointerId)}catch(_){}
+  const svg=tile.querySelector('svg'),ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=svg?svg.outerHTML:'';document.body.appendChild(ghost);
+  pdrag={type:tile.dataset.add,ghost,sx:e.clientX,sy:e.clientY,moved:false,pid:e.pointerId};
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'});
+palette.addEventListener('pointermove',e=>{if(!pdrag||e.pointerId!==pdrag.pid)return;
+  if(Math.hypot(e.clientX-pdrag.sx,e.clientY-pdrag.sy)>6)pdrag.moved=true;
+  pdrag.ghost.style.left=e.clientX+'px';pdrag.ghost.style.top=e.clientY+'px'});
+palette.addEventListener('pointerup',e=>{if(!pdrag||e.pointerId!==pdrag.pid)return;const g=pdrag;killGhost();
+  const r=sv.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  if(inside)placeNodeAt(g.type,e.clientX,e.clientY);else if(!g.moved)placeNodeCenter(g.type)});
+palette.addEventListener('pointercancel',killGhost);
+palette.addEventListener('click',e=>{const tile=e.target.closest('.pt[data-mode]');if(!tile)return;const m=tile.dataset.mode;setMode(mode===m?'sel':m)});
 const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='close'){sel=null;draw();return}
@@ -600,7 +626,7 @@ $('#zfull').addEventListener('click',toggleFull);
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(applyView,120)});
 $('#ex').addEventListener('click',()=>{snap();S=example();sel=null;sync();draw();toast('Esempio caricato (puoi annullare)')});
 $('#clr').addEventListener('click',e=>{if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Tocca ancora';setTimeout(()=>e.target.textContent='Svuota',3000);return}
-  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;draw();setMode('Q')});
+  snap();S={nodes:[],tubes:[],seq:1,unified:S.unified,scale:S.scale,rooms:[],view:S.view};sel=null;e.target.textContent='Svuota';clrArm=0;setMode('sel');draw();toast('Trascina i simboli dalla barra in basso')});
 function sync(){$('#uni').checked=!!S.unified;$('#scale').value=String(S.scale||0.5)}
 S=load();if(S.view&&S.view.w)view={x:+S.view.x||0,y:+S.view.y||0,w:+S.view.w,h:(+S.view.w)*VR};sync();setMode('sel');applyView();draw();
 try{if(!localStorage.getItem(HELPKEY)){openHelp();localStorage.setItem(HELPKEY,'1')}}catch(e){}
