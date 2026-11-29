@@ -193,7 +193,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina un simbolo dalla barra in basso sul foglio per aggiungerlo. Trascina il foglio per spostarti (due dita o rotellina = zoom); tocca un elemento per aprirlo, trascina un nodo per spostarlo.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
+const HINT={sel:'Trascina un simbolo dalla barra in basso per aggiungerlo. Trascina il foglio per spostarti (due dita o rotellina = zoom). Tocca un elemento per selezionarlo, doppio tocco per aprirne le impostazioni; trascina un nodo per spostarlo.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -218,7 +218,7 @@ const HELPKEY='impianto-fili-help1';
 /* foglio grande (tutta la casa) e vista mobile/zoomabile dentro di esso */
 const WORLD={w:2400,h:3000},VR=WORLD.h/WORLD.w,MINW=320;
 let view={x:0,y:0,w:800,h:1000};
-const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null;
+const pointers=new Map();let pan=null,pinch=null,svT=0,roomDraft=null,roomMove=null,roomResize=null,wantPanel=false,lastTap=null;
 
 function example(){const s={nodes:[],tubes:[],seq:100,unified:false,scale:0.5};
   const a=(id,t,x,y,name,o)=>s.nodes.push(Object.assign({id,t,x,y,name,mod:3,dev:[],with:null},o||{}));
@@ -384,7 +384,7 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
 <li><b>La legge</b>: in Italia un impianto nuovo o modificato va fatto, o almeno controllato e firmato, da un'impresa abilitata (DM 37/2008), che rilascia la Dichiarazione di Conformità. Senza, rischi con assicurazione, vendita o affitto della casa. Questo foglio serve a capire e preparare il lavoro, non sostituisce il progetto.</li></ul></div>`;
   $('#rep').innerHTML=h}
 
-function panel(){const p=$('#sheet');if(!sel){p.hidden=true;return}let h='';
+function panel(){const p=$('#sheet');if(!sel||!wantPanel){p.hidden=true;return}let h='';
   if(sel.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r){sel=null;p.hidden=true;return}
     h=`<div class="sh"><b>Stanza</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
     <p class="small" style="margin:2px 0 8px">Trascina la linguetta col nome per spostare la stanza (i suoi elementi la seguono); i quadratini arancioni agli angoli la ridimensionano. Se un angolo è coperto da questo pannello, trascina il foglio per portarlo in alto.</p>
@@ -527,6 +527,14 @@ function fitView(){const ar=curAR();const pts=[];
   const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/ar),MINW,WORLD.w),hh=w*ar;
   view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
 function setMode(m){mode=m;pend=null;document.querySelectorAll('#palette .pt[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]||HINT.sel}
+/* tocco = seleziona (mostra maniglie/evidenza); doppio tocco = apre le impostazioni */
+function selKey(o){return o.n?'n'+o.n:o.r?'r'+o.r:o.t?'t'+o.t:''}
+function dtHint(){try{if(!localStorage.getItem('impianto-fili-dt')){localStorage.setItem('impianto-fili-dt','1');toast('Tocca per selezionare · doppio tocco per le impostazioni')}}catch(e){}}
+function handleTap(o){const k=selKey(o),now=Date.now();
+  if(lastTap&&lastTap.k===k&&now-lastTap.t<400){lastTap=null;sel=o;wantPanel=true;draw()}
+  else{lastTap={k,t:now};sel=o;wantPanel=false;draw();dtHint()}}
+function deselect(){sel=null;wantPanel=false;lastTap=null;draw()}
+function openPanelFor(o){sel=o;wantPanel=true;lastTap=null;draw()}
 sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size>=2){drag=null;pan=null;roomDraft=null;const q=[...pointers.values()];
@@ -543,9 +551,8 @@ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catc
   if(gh){roomResize={id:gh.dataset.r,k:gh.dataset.rh,snapped:false}}
   else if(grg){startMove(grg.dataset.r)}
   else if(gn){const n=N(gn.dataset.n);drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y,sx:p.x,sy:p.y,moved:false,snapped:false}}
-  else if(gt){sel={t:gt.dataset.t};draw()}
-  /* corpo di una stanza o spazio vuoto: trascina = sposta la vista; tocco = seleziona la stanza */
-  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null}}});
+  /* stanza, tubo o spazio vuoto: trascina = sposta la vista; tocco = seleziona */
+  else{pan={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,room:gr?gr.dataset.r:null,tube:gt?gt.dataset.t:null}}});
 sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pointers.size<2)pinch=null;
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
@@ -571,11 +578,11 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     let rc;if(w<60||hh<60)rc={x:sn(rd.x0)-150,y:sn(rd.y0)-120,w:300,h:240};
     else rc={x:sn(Math.min(rd.x0,rd.x)),y:sn(Math.min(rd.y0,rd.y)),w:sn(w),h:sn(hh)};
     rc.x=cl(rc.x,0,WORLD.w-rc.w);rc.y=cl(rc.y,0,WORLD.h-rc.h);
-    const r=addRoom('altro',rc);sel={r:r.id};draw();return}
+    const r=addRoom('altro',rc);sel={r:r.id};wantPanel=false;lastTap=null;draw();toast('Stanza aggiunta — doppio tocco per tipo ed esigenze');return}
   if(roomResize){roomResize=null;draw();return}
-  if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)sel={r:mv.id};draw();return}
-  if(pan){if(!pan.moved){if(pan.room)sel={r:pan.room};else if(sel)sel=null;draw()}pan=null;return}
-  if(!drag)return;if(!drag.moved)sel={n:drag.id};drag=null;draw()}
+  if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)handleTap({r:mv.id});else{sel={r:mv.id};wantPanel=false;draw()}return}
+  if(pan){if(!pan.moved){if(pan.tube)handleTap({t:pan.tube});else if(pan.room)handleTap({r:pan.room});else deselect()}pan=null;return}
+  if(!drag)return;const wasMoved=drag.moved,did=drag.id;drag=null;if(!wasMoved)handleTap({n:did});else draw()}
 sv.addEventListener('pointerup',ptrEnd);
 sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null;draw()});
 /* rete di sicurezza: se un dito si solleva fuori dal foglio o si cambia app,
@@ -610,10 +617,10 @@ palette.addEventListener('pointercancel',killGhost);
 palette.addEventListener('click',e=>{const tile=e.target.closest('.pt[data-mode]');if(!tile)return;const m=tile.dataset.mode;setMode(mode===m?'sel':m)});
 const sh=$('#sheet');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='close'){sel=null;draw();return}
+  if(a==='close'){wantPanel=false;draw();return}
   if(a==='copylist'){copyText(shoppingText(),'Lista copiata');return}
-  if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);sel=null;draw();return}
-  if(a==='editroom'){sel={r:b.dataset.r};draw();return}
+  if(a==='deltube'){snap();S.tubes=S.tubes.filter(t=>t.id!==sel.t);deselect();return}
+  if(a==='editroom'){openPanelFor({r:b.dataset.r});return}
   if(a==='genall'){genSchema();return}
   if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
   if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
@@ -622,7 +629,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='rmdev'){snap();n.dev=n.dev.filter(d=>d.id!==b.dataset.d);draw()}
   if(a==='dupnode'){snap();const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=nextName(n.t);c.x=cl(sn(n.x+60),40,MX);c.y=cl(sn(n.y+60),40,MY);if(Array.isArray(c.dev))c.dev=c.dev.map(d=>({...d,id:uid()}));S.nodes.push(c);sel={n:c.id};draw();toast('Copia creata')}
   if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
-    S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});sel=null;draw()}});
+    S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});deselect()}});
 sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
   if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
@@ -638,14 +645,15 @@ sh.addEventListener('input',e=>{const a=e.target.dataset.act;
   if(a==='name'){const n=N(sel?.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}return}
   if(a==='rname'){const r=S.rooms.find(x=>x.id===sel?.r);if(r){r.name=e.target.value.trim()||r.name;draw(true)}}});
 sh.addEventListener('focusin',e=>{const a=e.target.dataset.act;if(a==='name'||a==='rname')snap()});
-$('#rep').addEventListener('click',e=>{if(e.target.closest('[data-copylist]')){copyText(shoppingText(),'Lista copiata');return}const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
+$('#rep').addEventListener('click',e=>{if(e.target.closest('[data-copylist]')){copyText(shoppingText(),'Lista copiata');return}const b=e.target.closest('[data-ht]');if(!b)return;hi=b.dataset.ht;sel={t:hi};wantPanel=true;lastTap=null;draw();sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 $('#uni').addEventListener('change',e=>{snap();S.unified=e.target.checked;draw()});
 $('#scale').addEventListener('change',e=>{S.scale=+e.target.value;draw()});
-$('#rooms').addEventListener('click',()=>{sel=null;openRooms()});
-$('#help').addEventListener('click',()=>{sel=null;openHelp()});
-$('#frooms').addEventListener('click',()=>{sel=null;openRooms()});
-$('#fshop').addEventListener('click',()=>{sel=null;openShopping()});
-$('#fhelp').addEventListener('click',()=>{sel=null;openHelp()});
+function closeSel(){sel=null;wantPanel=false;lastTap=null}
+$('#rooms').addEventListener('click',()=>{closeSel();openRooms()});
+$('#help').addEventListener('click',()=>{closeSel();openHelp()});
+$('#frooms').addEventListener('click',()=>{closeSel();openRooms()});
+$('#fshop').addEventListener('click',()=>{closeSel();openShopping()});
+$('#fhelp').addEventListener('click',()=>{closeSel();openHelp()});
 function doUndo(){const j=hist.pop();if(!j){toast('Niente da annullare');return}redo.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
 function doRedo(){const j=redo.pop();if(!j){toast('Niente da rifare');return}hist.push(JSON.stringify(S));S=JSON.parse(j);if(!Array.isArray(S.rooms))S.rooms=[];sel=null;pend=null;sync();draw()}
 $('#undo').addEventListener('click',doUndo);$('#redo').addEventListener('click',doRedo);
