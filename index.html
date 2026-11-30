@@ -820,7 +820,11 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
   if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
-    if(a==='rtype'){r.type=v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();r.loads=(ROOMT[r.type]?.dl||[]).slice();draw();return}
+    if(a==='rtype'){r.type=v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();r.loads=(ROOMT[r.type]?.dl||[]).slice();
+      /* il nome segue il tipo, a meno che tu non l'abbia personalizzato */
+      const generico=!r.name||/^Stanza\s+\d+$/.test(r.name)||Object.values(ROOMT).some(t=>t.n===r.name||new RegExp('^'+t.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s\\d+)?$').test(r.name));
+      if(generico&&ROOMT[v]){let base=ROOMT[v].n,name=base,k=2;while(S.rooms.some(x=>x!==r&&x.name===name))name=base+' '+k++;r.name=name;}
+      draw();return}
     else if(a==='rlevel'){r.level=+v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();draw();return}
     else if(a==='rp10')r.p10=cl(+v||0,0,40);else if(a==='rp16')r.p16=cl(+v||0,0,40);
     else if(a==='rlpts'){const i=+e.target.dataset.i;if(r.lights[i]!=null)r.lights[i]=cl(+v||1,1,4)}
