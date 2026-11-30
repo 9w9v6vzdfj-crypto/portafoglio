@@ -113,6 +113,7 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 #locbar[hidden]{display:none}
 #locbar button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #locbar .lb-go{background:var(--acc);color:#fff;border-color:var(--acc)}
+#locbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 body.locali #cv{visibility:hidden}
 body.locali .zoomc,body.locali .ctl,body.locali .topc,body.locali #palette,body.locali .opts,body.locali #hint,body.locali #rep,body.locali .foot{display:none}
 /* stanze */
@@ -170,6 +171,9 @@ body.focus .topc{display:flex}
 .blk{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%;font:inherit;cursor:pointer}
 .blk:active{background:var(--acc2)}
 .blk .bln{font-weight:700}.blk .bld{font-size:13px;color:var(--mut)}
+.arcsave{display:flex;flex-direction:column;gap:8px}
+.arcsave input{min-height:46px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px}
+.rcog.arm{background:var(--bad);color:#fff;border-color:var(--bad);width:auto;padding:0 10px;font-size:13px;font-weight:700}
 .genbtn{min-height:50px;width:100%;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:700 16px "Archivo",sans-serif;cursor:pointer;margin:12px 0 2px}
 .chk{display:flex;flex-wrap:wrap;gap:8px}
 .chk label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;margin:0}
@@ -212,6 +216,7 @@ body.focus .topc{display:flex}
       <div class="opts">
         <label>1 quadretto =<select id="scale"><option value="0.25">25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option></select></label>
         <button class="btn" id="rooms" title="Progetta le stanze e genera lo schema">🧩 Progettazione</button>
+        <button class="btn" id="archive" title="Salva e riapri i tuoi impianti">📁 Archivio</button>
         <button class="btn" id="help" title="Guida: come disegnare, muoversi e pianificare">❓ Guida</button>
         <button class="btn" id="undo" title="Annulla l'ultima modifica">↶ Annulla</button>
         <button class="btn" id="redo" title="Rifai la modifica annullata">↷ Rifai</button>
@@ -636,6 +641,28 @@ function placeBlock(key){const spec=BLOCKS[key];if(!spec)return;snap();
   else{const F=add('F',0,0,{mod:spec.prese>=3?4:3});for(let i=0;i<spec.prese;i++)F.dev.push({id:uid(),k:'p10'});if(q)tube(q.id,F.id,20);focus=F}
   $('#sheet').hidden=true;sel={n:focus.id};wantPanel=false;lastTap=null;setMode('sel');draw();
   toast(spec.n+(q?' — trascinalo in posizione':' — collega al quadro trascinando'))}
+/* ---------- archivio impianti ---------- */
+const ARCKEY='impianto-fili-archivio';let delArm=null;
+function loadArch(){try{const a=JSON.parse(localStorage.getItem(ARCKEY));return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveArch(a){try{localStorage.setItem(ARCKEY,JSON.stringify(a))}catch(e){}}
+function arcSummary(d){const nr=(d.rooms||[]).length,nb=(d.nodes||[]).filter(n=>n.t==='F').length,nl=(d.nodes||[]).filter(n=>n.t==='L').length,nw=(d.walls||[]).length;return `${nr} stanz${nr===1?'a':'e'} · ${nb} scatole · ${nl} luci${nw?' · con pianta':''}`;}
+function openArchive(){const p=$('#sheet');const a=loadArch().slice().sort((x,y)=>y.ts-x.ts);delArm=null;
+  let h=`<div class="sh"><b>📁 Archivio impianti</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+  <p class="small" style="margin:2px 0 8px">Salva l'impianto che stai facendo (stanze disegnate comprese) e riaprilo quando vuoi.</p>
+  <div class="arcsave"><input type="text" data-act="arcname" placeholder="Nome (es. Casa Rossi)" maxlength="40"><button class="genbtn" data-act="arcsave">💾 Salva questo impianto</button></div>`;
+  if(a.length)h+=`<p class="small" style="margin:10px 0 4px">Salvati:</p><ul class="rlist">${a.map(pr=>`<li class="rli2"><button class="rli" data-act="arcopen" data-id="${pr.id}"><span class="rn">${esc(pr.name)} <span class="rgo">apri ›</span></span><span class="rt">${esc(arcSummary(pr.data))} · ${new Date(pr.ts).toLocaleDateString('it-IT')}</span></button><button class="rcog" data-act="arcdel" data-id="${pr.id}" aria-label="Elimina">🗑</button></li>`).join('')}</ul>`;
+  else h+=`<p class="small">Nessun impianto salvato finora.</p>`;
+  p.innerHTML=h;p.hidden=false}
+function saveProject(name){const a=loadArch();name=(name||'').trim()||('Impianto '+(a.length+1));
+  const data=JSON.parse(JSON.stringify(S));const ex=a.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(ex){ex.data=data;ex.ts=Date.now();}else a.push({id:uid(),name,ts:Date.now(),data});
+  saveArch(a);openArchive();toast('Salvato: '+name)}
+function openProject(id){const pr=loadArch().find(x=>x.id===id);if(!pr)return;snap();const d=JSON.parse(JSON.stringify(pr.data));
+  S={nodes:Array.isArray(d.nodes)?d.nodes:[],tubes:Array.isArray(d.tubes)?d.tubes:[],rooms:Array.isArray(d.rooms)?d.rooms:[],walls:Array.isArray(d.walls)?d.walls:[],seq:d.seq||1,scale:d.scale||0.5,view:d.view};
+  S.rooms.forEach(normRoom);sel=null;pend=null;focusRoom=null;$('#sheet').hidden=true;
+  if(appMode!=='impianto')setAppMode('impianto');sync();fitView();draw();toast('Aperto: '+pr.name)}
+function delProject(id){saveArch(loadArch().filter(x=>x.id!==id));openArchive();toast('Impianto eliminato')}
+$('#archive').addEventListener('click',()=>{deselect();openArchive()});
 /* ---------- interazione ---------- */
 const sv=$('#cv');
 function pt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
@@ -686,6 +713,7 @@ function enterRoom(id){const r=S.rooms.find(x=>x.id===id);if(!r)return;focusRoom
   if(!document.body.classList.contains('focus'))try{sv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}catch(e){}
   const has=S.nodes.some(n=>n.t!=='Q'&&roomOf(n)===id);toast(has?('Stanza '+r.name):('Stanza '+r.name+' — vuota: usa “Genera” o i Blocchi'))}
 function exitRoom(){focusRoom=null;sel=null;wantPanel=false;lastTap=null;$('#sheet').hidden=true;draw();fitView()}
+function roomTapHint(){try{if(!localStorage.getItem('impianto-fili-rt')){localStorage.setItem('impianto-fili-rt','1');toast('Doppio tocco per entrare nella stanza')}}catch(e){}}
 function roombar(){const rb=$('#roombar');if(!rb)return;if(!focusRoom){rb.hidden=true;rb.innerHTML='';return}
   const r=S.rooms.find(x=>x.id===focusRoom);if(!r){focusRoom=null;rb.hidden=true;rb.innerHTML='';return}
   rb.innerHTML=`<button data-ra="exit" class="rb-x">← Stanze</button><span class="rb-n">${esc(r.name)}</span><button data-ra="dot">Dotazione</button><button data-ra="gen">⚡ Genera</button>`;
@@ -760,7 +788,7 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     const r=addRoom('altro',rc);sel={r:r.id};wantPanel=false;lastTap=null;draw();toast('Stanza aggiunta — doppio tocco per tipo ed esigenze');return}
   if(roomResize){roomResize=null;draw();return}
   if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)handleTap({r:mv.id});else{sel={r:mv.id};wantPanel=false;draw()}return}
-  if(pan){if(!pan.moved){if(pan.tube)handleTap({t:pan.tube});else if(pan.room){if(focusRoom)deselect();else enterRoom(pan.room)}else deselect()}pan=null;return}
+  if(pan){if(!pan.moved){if(pan.tube)handleTap({t:pan.tube});else if(pan.room){if(focusRoom)deselect();else{const k='r'+pan.room,now=Date.now();if(lastTap&&lastTap.k===k&&now-lastTap.t<400){lastTap=null;enterRoom(pan.room)}else{lastTap={k,t:now};roomTapHint()}}}else deselect()}pan=null;return}
   if(!drag)return;const wasMoved=drag.moved,did=drag.id;drag=null;if(!wasMoved)handleTap({n:did});else draw()}
 sv.addEventListener('pointerup',ptrEnd);
 sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null;linking=null;draw()});
@@ -815,6 +843,9 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='addroomq'){const r=addRoom(b.dataset.t);openRooms();draw(true);return}
   if(a==='editroom'){openPanelFor({r:b.dataset.r});return}
   if(a==='pickblock'){placeBlock(b.dataset.blk);return}
+  if(a==='arcsave'){const inp=document.querySelector('#sheet [data-act="arcname"]');saveProject(inp?inp.value:'');return}
+  if(a==='arcopen'){openProject(b.dataset.id);return}
+  if(a==='arcdel'){const id=b.dataset.id;if(delArm===id){delArm=null;delProject(id)}else{delArm=id;b.textContent='Sicuro?';b.classList.add('arm');setTimeout(()=>{if(delArm===id){delArm=null;b.textContent='🗑';b.classList.remove('arm')}},2500)}return}
   if(a==='genall'){genSchema();return}
   if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
   if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
@@ -826,7 +857,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='dupnode'){snap();const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=nextName(n.t);c.x=cl(sn(n.x+60),40,MX);c.y=cl(sn(n.y+60),40,MY);if(Array.isArray(c.dev))c.dev=c.dev.map(d=>({...d,id:uid()}));S.nodes.push(c);sel={n:c.id};draw();toast('Copia creata')}
   if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
     S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});deselect()}});
-sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname')return;snap();
+sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname'||a==='arcname')return;snap();
   if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
     if(a==='rtype'){r.type=v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();r.loads=(ROOMT[r.type]?.dl||[]).slice();
@@ -839,8 +870,8 @@ sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;i
     else if(a==='rlpts'){const i=+e.target.dataset.i;if(r.lights[i]!=null)r.lights[i]=cl(+v||1,1,4)}
     else if(a==='rload'){const k=e.target.dataset.k;if(e.target.checked){if(!r.loads.includes(k))r.loads.push(k)}else r.loads=r.loads.filter(x=>x!==k)}
     draw();return}
-  if(a==='dia'){const t=S.tubes.find(x=>x.id===sel.t);if(t)t.d=+v}
-  else{const n=N(sel.n);if(!n)return;if(a==='mod')n.mod=+v;if(a==='with')n.with=v||null;if(a==='light'){const d=n.dev.find(x=>x.id===e.target.dataset.d);if(d)d.l=v||null}}
+  if(a==='dia'){if(sel&&sel.t){const t=S.tubes.find(x=>x.id===sel.t);if(t)t.d=+v}}
+  else if(sel&&sel.n){const n=N(sel.n);if(!n)return;if(a==='mod')n.mod=+v;if(a==='with')n.with=v||null;if(a==='light'){const d=n.dev.find(x=>x.id===e.target.dataset.d);if(d)d.l=v||null}}
   draw()});
 sh.addEventListener('input',e=>{const a=e.target.dataset.act;
   if(a==='name'){const n=N(sel?.n);if(n){n.name=e.target.value.trim()||n.name;draw(true)}return}
@@ -878,7 +909,7 @@ const Locali=(function(){
   let walls=[],regions=[],grid=null,angoli=[],virtuali=[];
   let uhist=[],ufut=[];
   const ptrs=new Map();
-  let drawing=null,gesture=null,gestureLock=false,panning=null,ghost=null,magnete=null,flash=null,needDraw=false,active=false;
+  let drawing=null,gesture=null,gestureLock=false,panning=null,ghost=null,magnete=null,flash=null,needDraw=false,active=false,pmode='draw',erasing=null,cursor=null;
   const dst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const pathLen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=dst(p[i-1],p[i]);return s;};
   const norm=(a,b)=>({x1:Math.min(a.x,b.x),y1:Math.min(a.y,b.y),x2:Math.max(a.x,b.x),y2:Math.max(a.y,b.y)});
@@ -940,6 +971,11 @@ const Locali=(function(){
   }
   function regionAt(wp){if(!grid)return -1;const lx=Math.floor(wp.x/CELL)-grid.gx0,ly=Math.floor(wp.y/CELL)-grid.gy0;if(lx<0||ly<0||lx>=grid.cols||ly>=grid.rows)return -1;return grid.cellRegion[ly*grid.cols+lx];}
   function aggancio(wp){const tol=18/view.s;let best=null,bd=tol;for(const w of walls)[{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}].forEach(e=>{const d=dst(wp,e);if(d<bd){bd=d;best=e;}});return best;}
+  function cancella(p){const w=toWorld(p),r=20/view.s;
+    const colpite=walls.filter(x=>{const cx=Math.max(x.x1,Math.min(x.x2,w.x)),cy=Math.max(x.y1,Math.min(x.y2,w.y));return Math.hypot(w.x-cx,w.y-cy)<r;});
+    if(!colpite.length)return;
+    if(!erasing.snapped){snapW();erasing.snapped=true;}
+    walls=walls.filter(x=>!colpite.includes(x));erasing.changed=true;persist();ricalcola();requestDraw();}
   function tok(){const dk=matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.getAttribute('data-theme')!=='light';return dk?{paper:'#161b21',grid:'#232c37',gridS:'#2c3845',ink:'#e7eaee',room:'#1d2733',accent:'#ff7a45',pencil:'#6c7680',muted:'#9ba5b1'}:{paper:'#fff',grid:'#e3e9f0',gridS:'#cfd8e3',ink:'#1b2430',room:'#eaf0f7',accent:'#d9480f',pencil:'#9aa4b0',muted:'#8a94a0'};}
   function linee(step,color){if(step<8)return;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();const i0=Math.floor(-view.tx/step),j0=Math.floor(-view.ty/step);for(let i=i0;i*step+view.tx<=W;i++){const x=Math.round(i*step+view.tx)+.5;ctx.moveTo(x,0);ctx.lineTo(x,H);}for(let j=j0;j*step+view.ty<=H;j++){const y=Math.round(j*step+view.ty)+.5;ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();}
   function griglia(t){const lv=[1,5,25];let i=0;while(i<lv.length-1&&CELL*lv[i]*view.s<8)i++;linee(CELL*lv[i]*view.s,t.grid);if(i+1<lv.length)linee(CELL*lv[i+1]*view.s,t.gridS);}
@@ -956,6 +992,7 @@ const Locali=(function(){
     if(!walls.length&&!drawing){ctx.fillStyle=t.muted;ctx.font="600 17px system-ui,sans-serif";ctx.fillText('Disegna qui la pianta',W/2,H*.44);ctx.font="400 13px system-ui,sans-serif";ctx.fillText('Traccia le pareti col dito: le raddrizzo io',W/2,H*.44+24);ctx.fillText('Le stanze chiuse si riconoscono da sole',W/2,H*.44+44);}
     regions.forEach((r,i)=>{const bw=(r.maxx-r.minx+1)*CELL*s,bh=(r.maxy-r.miny+1)*CELL*s;if(bw<34||bh<20)return;const p=toScreen({x:(r.lc.gx+.5)*CELL,y:(r.lc.gy+.5)*CELL});if(p.x<-40||p.y<-30||p.x>W+40||p.y>H+30)return;ctx.font="600 14px system-ui,sans-serif";ctx.lineWidth=4;ctx.strokeStyle=t.paper;ctx.strokeText('Stanza '+(i+1),p.x,p.y);ctx.fillStyle=t.ink;ctx.fillText('Stanza '+(i+1),p.x,p.y);});
     if(drawing&&magnete){const m=toScreen(magnete);ctx.fillStyle=t.accent;ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(m.x,m.y,13,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(m.x,m.y,5,0,Math.PI*2);ctx.fill();}
+    if(pmode==='erase'&&cursor){ctx.strokeStyle=t.accent;ctx.fillStyle=t.accent;ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(cursor.x,cursor.y,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cursor.x,cursor.y,20,0,Math.PI*2);ctx.stroke();}
     if(ghost||flash)requestDraw();
   }
   function inquadra(){if(!walls.length){view={s:.5,tx:60,ty:60};requestDraw();return;}let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const w of walls){x0=Math.min(x0,w.x1);y0=Math.min(y0,w.y1);x1=Math.max(x1,w.x2);y1=Math.max(y1,w.y2);}const bw=Math.max(x1-x0,CELL*4),bh=Math.max(y1-y0,CELL*4),pad=44;const s=Math.max(.05,Math.min(4,Math.min((W-2*pad)/bw,(H-2*pad)/bh)*.92));view={s,tx:W/2-(x0+x1)/2*s,ty:H/2-(y0+y1)/2*s};requestDraw();}
@@ -964,21 +1001,22 @@ const Locali=(function(){
   const sp=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
   if(cv){
     cv.addEventListener('contextmenu',e=>e.preventDefault());
-    cv.addEventListener('pointerdown',e=>{if(!active)return;try{cv.setPointerCapture(e.pointerId);}catch(_){}const p=sp(e);ptrs.set(e.pointerId,p);if(ptrs.size===2){drawing=null;gestureLock=true;const [a,b]=[...ptrs.values()];gesture={d0:Math.max(1,dst(a,b)),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...view}};requestDraw();return;}if(ptrs.size>2||gestureLock)return;if(e.pointerType==='mouse'&&(e.button===1||e.button===2)){panning={id:e.pointerId,p0:p,v0:{...view}};return;}drawing={id:e.pointerId,pts:[toWorld(p)],spts:[p]};magnete=null;requestDraw();});
-    cv.addEventListener('pointermove',e=>{if(!active)return;const p=sp(e);if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,p);if(gesture&&ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.max(1,dst(a,b)),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},s=Math.max(.05,Math.min(8,gesture.v0.s*d/gesture.d0));const w={x:(gesture.m0.x-gesture.v0.tx)/gesture.v0.s,y:(gesture.m0.y-gesture.v0.ty)/gesture.v0.s};view={s,tx:m.x-w.x*s,ty:m.y-w.y*s};requestDraw();return;}if(panning&&e.pointerId===panning.id){view={s:panning.v0.s,tx:panning.v0.tx+p.x-panning.p0.x,ty:panning.v0.ty+p.y-panning.p0.y};requestDraw();return;}if(drawing&&e.pointerId===drawing.id){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const q=sp(ev),last=drawing.spts[drawing.spts.length-1];if(dst(q,last)>=2){drawing.spts.push(q);drawing.pts.push(toWorld(q));}}magnete=pathLen(drawing.spts)>=14?aggancio(toWorld(p)):null;requestDraw();}});
-    const rilascio=(e,annullato)=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(gesture){if(ptrs.size<2)gesture=null;}if(!ptrs.size)gestureLock=false;if(panning&&e.pointerId===panning.id){panning=null;return;}if(drawing&&e.pointerId===drawing.id){const d=drawing;drawing=null;magnete=null;if(annullato){requestDraw();return;}if(pathLen(d.spts)<14){requestDraw();return;}const nuove=correggi(d.pts);if(nuove.length){const vecchie=regions.map(r=>r.cells.length),primaGrid=grid,vecchiaIn=p=>regionAt(p);snapW();walls=tagliaCode(sistemaPareti(walls.concat(nuove)),Math.max(CELL*3,34/view.s));persist();ghost={walls:nuove,t0:performance.now()};ricalcola();const gridNuova=grid,nuoveIds=new Set();regions.forEach((r,i)=>{const wp={x:(r.lc.gx+.5)*CELL,y:(r.lc.gy+.5)*CELL};grid=primaGrid;const old=vecchiaIn(wp);grid=gridNuova;if(old<0||vecchie[old]!==r.cells.length)nuoveIds.add(i);});if(nuoveIds.size)flash={ids:nuoveIds,t0:performance.now()};}requestDraw();}};
+    cv.addEventListener('pointerdown',e=>{if(!active)return;try{cv.setPointerCapture(e.pointerId);}catch(_){}const p=sp(e);ptrs.set(e.pointerId,p);if(ptrs.size===2){drawing=null;erasing=null;gestureLock=true;const [a,b]=[...ptrs.values()];gesture={d0:Math.max(1,dst(a,b)),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...view}};requestDraw();return;}if(ptrs.size>2||gestureLock)return;if(e.pointerType==='mouse'&&(e.button===1||e.button===2)){panning={id:e.pointerId,p0:p,v0:{...view}};return;}if(pmode==='erase'){erasing={id:e.pointerId,snapped:false,changed:false};cursor=p;cancella(p);requestDraw();return;}drawing={id:e.pointerId,pts:[toWorld(p)],spts:[p]};magnete=null;requestDraw();});
+    cv.addEventListener('pointermove',e=>{if(!active)return;const p=sp(e);if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,p);if(gesture&&ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.max(1,dst(a,b)),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},s=Math.max(.05,Math.min(8,gesture.v0.s*d/gesture.d0));const w={x:(gesture.m0.x-gesture.v0.tx)/gesture.v0.s,y:(gesture.m0.y-gesture.v0.ty)/gesture.v0.s};view={s,tx:m.x-w.x*s,ty:m.y-w.y*s};requestDraw();return;}if(panning&&e.pointerId===panning.id){view={s:panning.v0.s,tx:panning.v0.tx+p.x-panning.p0.x,ty:panning.v0.ty+p.y-panning.p0.y};requestDraw();return;}if(erasing&&e.pointerId===erasing.id){cursor=p;cancella(p);requestDraw();return;}if(drawing&&e.pointerId===drawing.id){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const q=sp(ev),last=drawing.spts[drawing.spts.length-1];if(dst(q,last)>=2){drawing.spts.push(q);drawing.pts.push(toWorld(q));}}magnete=pathLen(drawing.spts)>=14?aggancio(toWorld(p)):null;requestDraw();}});
+    const rilascio=(e,annullato)=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(gesture){if(ptrs.size<2)gesture=null;}if(!ptrs.size)gestureLock=false;if(panning&&e.pointerId===panning.id){panning=null;return;}if(erasing&&e.pointerId===erasing.id){erasing=null;cursor=null;requestDraw();return;}if(drawing&&e.pointerId===drawing.id){const d=drawing;drawing=null;magnete=null;if(annullato){requestDraw();return;}if(pathLen(d.spts)<14){requestDraw();return;}const nuove=correggi(d.pts);if(nuove.length){const vecchie=regions.map(r=>r.cells.length),primaGrid=grid,vecchiaIn=p=>regionAt(p);snapW();walls=tagliaCode(sistemaPareti(walls.concat(nuove)),Math.max(CELL*3,34/view.s));persist();ghost={walls:nuove,t0:performance.now()};ricalcola();const gridNuova=grid,nuoveIds=new Set();regions.forEach((r,i)=>{const wp={x:(r.lc.gx+.5)*CELL,y:(r.lc.gy+.5)*CELL};grid=primaGrid;const old=vecchiaIn(wp);grid=gridNuova;if(old<0||vecchie[old]!==r.cells.length)nuoveIds.add(i);});if(nuoveIds.size)flash={ids:nuoveIds,t0:performance.now()};}requestDraw();}};
     cv.addEventListener('pointerup',e=>rilascio(e,false));
     cv.addEventListener('pointercancel',e=>rilascio(e,true));
     cv.addEventListener('wheel',e=>{if(!active)return;e.preventDefault();zoomAt(sp(e),Math.exp(-e.deltaY*.0015));requestDraw();},{passive:false});
     window.addEventListener('resize',()=>{if(active)resize();});
   }
   function sync(){walls=Array.isArray(S.walls)?S.walls.filter(w=>w&&[w.x1,w.y1,w.x2,w.y2].every(Number.isFinite)).map(w=>({x1:w.x1,y1:w.y1,x2:w.x2,y2:w.y2})):[];S.walls=walls;ricalcola();}
-  function enter(){active=true;sync();resize();if(walls.length)inquadra();else{view={s:.5,tx:60,ty:60};}requestDraw();}
+  function enter(){active=true;pmode='draw';erasing=null;cursor=null;sync();resize();if(walls.length)inquadra();else{view={s:.5,tx:60,ty:60};}requestDraw();}
   function exit(){active=false;drawing=null;ptrs.clear();gesture=null;panning=null;}
   function undo(){const j=uhist.pop();if(!j)return;ufut.push(JSON.stringify(walls));walls=JSON.parse(j);persist();ricalcola();requestDraw();}
   function redo(){const j=ufut.pop();if(!j)return;uhist.push(JSON.stringify(walls));walls=JSON.parse(j);persist();ricalcola();requestDraw();}
   function clear(){if(!walls.length)return;snapW();walls=[];persist();ricalcola();requestDraw();}
-  return {enter,exit,undo,redo,fit:inquadra,clear,refresh:()=>{resize();requestDraw();},getRooms:()=>regions.map(r=>({bbox:Object.assign({},r.bbox)})),hasWalls:()=>walls.length>0};
+  function erase(on){pmode=(on===undefined?(pmode!=='erase'):!!on)?'erase':'draw';if(pmode!=='erase')cursor=null;requestDraw();return pmode==='erase';}
+  return {enter,exit,undo,redo,fit:inquadra,clear,refresh:()=>{resize();requestDraw();},erase,isErase:()=>pmode==='erase',getRooms:()=>regions.map(r=>({bbox:Object.assign({},r.bbox)})),hasWalls:()=>walls.length>0};
 })();
 /* ---- ponte: le stanze disegnate diventano stanze dell'impianto ---- */
 function syncRoomsFromPlan(){
@@ -1008,14 +1046,15 @@ let appMode='impianto';
 function setAppMode(m){appMode=m;const loc=m==='locali';document.body.classList.toggle('locali',loc);
   const q=s=>document.querySelector(s);
   q('#mLoc').setAttribute('aria-selected',loc?'true':'false');q('#mImp').setAttribute('aria-selected',loc?'false':'true');
-  q('#plan').hidden=!loc;const lb=q('#locbar');if(lb){lb.hidden=!loc;if(loc&&!lb.dataset.f){lb.dataset.f='1';lb.innerHTML=`<button data-lo="undo" title="Annulla">↶</button><button data-lo="redo" title="Rifai">↷</button><button data-lo="fit" title="Inquadra">⤢</button><button data-lo="full" title="Schermo intero">⛶</button><button data-lo="clear">Svuota</button><button class="lb-go" data-lo="go">⚡ Vai all'impianto →</button>`;}}
+  q('#plan').hidden=!loc;const lb=q('#locbar');if(lb){lb.hidden=!loc;if(loc&&!lb.dataset.f){lb.dataset.f='1';lb.innerHTML=`<button data-lo="erase" title="Gomma: cancella le pareti">🧽 Gomma</button><button data-lo="undo" title="Annulla">↶</button><button data-lo="redo" title="Rifai">↷</button><button data-lo="fit" title="Inquadra">⤢</button><button data-lo="full" title="Schermo intero">⛶</button><button data-lo="clear">Svuota</button><button class="lb-go" data-lo="go">⚡ Vai all'impianto →</button>`;}if(lb){const eb=lb.querySelector('[data-lo="erase"]');if(eb)eb.classList.remove('on');}}
   if(loc){q('#sheet').hidden=true;const qb=q('#quickbar');if(qb)qb.hidden=true;const rb=q('#roombar');if(rb)rb.hidden=true;Locali.enter();}
   else{Locali.exit();draw();}
 }
 document.getElementById('mLoc').addEventListener('click',()=>setAppMode('locali'));
 document.getElementById('mImp').addEventListener('click',()=>{if(appMode==='locali'){const n=syncRoomsFromPlan();setAppMode('impianto');fitView();if(n)toast(n+(n>1?' stanze pronte':' stanza pronta')+' — tocca per entrarci');else draw();}else setAppMode('impianto');});
 document.getElementById('locbar').addEventListener('click',e=>{const b=e.target.closest('button[data-lo]');if(!b)return;const a=b.dataset.lo;
-  if(a==='undo')Locali.undo();else if(a==='redo')Locali.redo();else if(a==='fit')Locali.fit();else if(a==='clear')Locali.clear();
+  if(a==='erase'){const on=Locali.erase();b.classList.toggle('on',on);toast(on?'Gomma attiva: passa il dito sulle pareti da togliere':'Gomma disattivata');return;}
+  if(a==='undo')Locali.undo();else if(a==='redo')Locali.redo();else if(a==='fit')Locali.fit();else if(a==='clear'){Locali.clear();}
   else if(a==='full'){document.getElementById('zfull').click();setTimeout(()=>Locali.refresh(),60);}
   else if(a==='go'){const n=syncRoomsFromPlan();setAppMode('impianto');fitView();toast(n?(n+(n>1?' stanze pronte':' stanza pronta')+' — tocca per entrarci'):'Modalità impianto');}});
 }
