@@ -23,7 +23,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1115);--paper:light-dark(#ffffff,#161b21);--grid:light-dark(#dce6f3,#232c37);--ink:light-dark(#14171c,#e7eaee);--mut:light-dark(#566170,#9ba5b1);--line:light-dark(#d3d9e1,#2c343e);--acc:#d9480f;--acc2:light-dark(#fff1e8,#3a2216);--tube:light-dark(#8b939c,#6c7680);--tube2:light-dark(#5d656e,#9aa3ad);--F:#8b5a2b;--N:#2563eb;--R:light-dark(#1b1b1b,#cfcfcf);--V:#9aa0a6;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3b1714);--infobg:light-dark(#eef4ff,#14233b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+button,.btn,.card,#rep,#quickbar,#roombar,#locbar,.sh,.wrap,#modesw{touch-action:manipulation}
 h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 6px;font-stretch:112%;font-weight:800;text-wrap:balance}
 h2{font-size:21px;margin:26px 0 10px;font-stretch:110%}
 h4{font-size:16px;margin:16px 0 6px}
@@ -788,7 +789,7 @@ function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
     const r=addRoom('altro',rc);sel={r:r.id};wantPanel=false;lastTap=null;draw();toast('Stanza aggiunta — doppio tocco per tipo ed esigenze');return}
   if(roomResize){roomResize=null;draw();return}
   if(roomMove){const mv=roomMove;roomMove=null;if(!mv.moved)handleTap({r:mv.id});else{sel={r:mv.id};wantPanel=false;draw()}return}
-  if(pan){if(!pan.moved){if(pan.tube)handleTap({t:pan.tube});else if(pan.room){if(focusRoom)deselect();else{const k='r'+pan.room,now=Date.now();if(lastTap&&lastTap.k===k&&now-lastTap.t<400){lastTap=null;enterRoom(pan.room)}else{lastTap={k,t:now};roomTapHint()}}}else deselect()}pan=null;return}
+  if(pan){if(!pan.moved){if(pan.tube)handleTap({t:pan.tube});else if(pan.room){if(focusRoom)deselect();else{const k='r'+pan.room,now=Date.now();if(lastTap&&lastTap.k===k&&now-lastTap.t<400){lastTap=null;enterRoom(pan.room)}else{lastTap={k,t:now};sel=null;wantPanel=false;draw();roomTapHint()}}}else deselect()}pan=null;return}
   if(!drag)return;const wasMoved=drag.moved,did=drag.id;drag=null;if(!wasMoved)handleTap({n:did});else draw()}
 sv.addEventListener('pointerup',ptrEnd);
 sv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;pan=null;drag=null;roomDraft=null;roomMove=null;roomResize=null;linking=null;draw()});
