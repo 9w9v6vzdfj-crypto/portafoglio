@@ -1,6 +1,6 @@
 // Service worker: fa funzionare l'app anche senza internet.
 // Quando modifichi index.html, cambia il numero di versione qui sotto (v1 -> v2 ...)
-const CACHE = 'schema-fili-v25';
+const CACHE = 'schema-fili-v26';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

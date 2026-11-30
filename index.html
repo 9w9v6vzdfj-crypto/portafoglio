@@ -23,8 +23,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1115);--paper:light-dark(#ffffff,#161b21);--grid:light-dark(#dce6f3,#232c37);--ink:light-dark(#14171c,#e7eaee);--mut:light-dark(#566170,#9ba5b1);--line:light-dark(#d3d9e1,#2c343e);--acc:#d9480f;--acc2:light-dark(#fff1e8,#3a2216);--tube:light-dark(#8b939c,#6c7680);--tube2:light-dark(#5d656e,#9aa3ad);--F:#8b5a2b;--N:#2563eb;--R:light-dark(#1b1b1b,#cfcfcf);--V:#9aa0a6;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3b1714);--infobg:light-dark(#eef4ff,#14233b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
-button,.btn,.card,#rep,#quickbar,#roombar,#locbar,.sh,.wrap,#modesw{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
 h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 6px;font-stretch:112%;font-weight:800;text-wrap:balance}
 h2{font-size:21px;margin:26px 0 10px;font-stretch:110%}
 h4{font-size:16px;margin:16px 0 6px}
@@ -701,7 +700,7 @@ function handleTap(o){const k=selKey(o),now=Date.now();
 function deselect(){sel=null;wantPanel=false;lastTap=null;draw()}
 function openPanelFor(o){sel=o;wantPanel=true;lastTap=null;draw()}
 /* ---- focus per stanza: lavori su una sola stanza alla volta ---- */
-function roomOf(n){if(n.room)return n.room;for(const r of S.rooms)if(n.x>=r.x&&n.x<=r.x+r.w&&n.y>=r.y&&n.y<=r.y+r.h)return r.id;return null}
+function roomOf(n){for(const r of S.rooms)if(n.x>=r.x&&n.x<=r.x+r.w&&n.y>=r.y&&n.y<=r.y+r.h)return r.id;return n.room||null}
 function inFocus(n){return !focusRoom||n.t==='Q'||roomOf(n)===focusRoom}
 /* punto in cui il segmento da "inside" (dentro il rettangolo) verso "outside" esce dal bordo */
 function segExit(inside,outside,x0,y0,x1,y1){const dx=outside.x-inside.x,dy=outside.y-inside.y;let t=1;
