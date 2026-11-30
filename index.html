@@ -970,12 +970,24 @@ const Locali=(function(){
 /* ---- ponte: le stanze disegnate diventano stanze dell'impianto ---- */
 function syncRoomsFromPlan(){
   const regs=Locali.getRooms();if(!regs.length)return 0;
-  snap();let added=0;const inside=(cx,cy)=>S.rooms.some(r=>cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h);
-  regs.forEach(rg=>{const bb=rg.bbox;const w=cl(sn(bb.w),160,1600),h=cl(sn(bb.h),140,1800);
-    const x=cl(sn(bb.x),40,MX-w),y=cl(sn(bb.y),40,MY-h),cx=x+w/2,cy=y+h/2;
-    if(inside(cx,cy))return;
-    let k=S.rooms.length+added+1,name='Stanza '+k;while(S.rooms.some(r=>r.name===name)){k++;name='Stanza '+k;}
-    const d=dotOf2('altro',2);S.rooms.push({id:uid(),type:'altro',level:2,name,x,y,w,h,p10:d.p10,p16:d.p16,lights:d.lights.slice(),loads:[],fromPlan:true});added++;});
+  snap();
+  /* non distruttivo: le vecchie stanze da-pianta si rimuovono, ma i nodi che
+     c'erano dentro restano sul foglio (solo scollegati dalla stanza) */
+  const oldIds=S.rooms.filter(r=>r.fromPlan).map(r=>r.id);
+  if(oldIds.length){S.nodes.forEach(n=>{if(oldIds.includes(n.room))n.room=null;});S.rooms=S.rooms.filter(r=>!r.fromPlan);}
+  /* trasformo tutte le regioni mantenendo ESATTAMENTE il layout disegnato:
+     stessa scala su X e Y (niente deformazioni), centrato e ingrandito per riempire il foglio */
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  regs.forEach(r=>{const b=r.bbox;minX=Math.min(minX,b.x);minY=Math.min(minY,b.y);maxX=Math.max(maxX,b.x+b.w);maxY=Math.max(maxY,b.y+b.h);});
+  const planW=Math.max(1,maxX-minX),planH=Math.max(1,maxY-minY),marg=160,availW=WORLD.w-2*marg,availH=WORLD.h-2*marg;
+  const k=Math.max(.1,Math.min(availW/planW,availH/planH));
+  const offX=marg+(availW-planW*k)/2,offY=marg+(availH-planH*k)/2;
+  let added=0,base=S.rooms.length;
+  regs.forEach(rg=>{const b=rg.bbox;
+    const x=sn((b.x-minX)*k+offX),y=sn((b.y-minY)*k+offY),w=Math.max(80,sn(b.w*k)),h=Math.max(80,sn(b.h*k));
+    let kk=base+added+1,name='Stanza '+kk;while(S.rooms.some(r=>r.name===name)){kk++;name='Stanza '+kk;}
+    const d=dotOf2('altro',2);
+    S.rooms.push({id:uid(),type:'altro',level:2,name,x:cl(x,20,MX-w),y:cl(y,20,MY-h),w,h,p10:d.p10,p16:d.p16,lights:d.lights.slice(),loads:[],fromPlan:true});added++;});
   return added;
 }
 /* ---- commutazione Locali / Impianto ---- */
