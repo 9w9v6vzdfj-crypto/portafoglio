@@ -200,6 +200,11 @@ body.focus .topc{display:flex}
 body.locali #actbar{display:none}
 /* ===== Documento PDF (stampa) ===== */
 #printdoc{display:none}
+#printdoc.show{display:block;position:fixed;inset:0;z-index:9999;background:#fff;color:#111;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 14px 48px;font:13px/1.45 "Archivo",system-ui,sans-serif}
+.pd-bar{position:sticky;top:0;background:#fff;display:flex;gap:8px;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:14px;z-index:3}
+.pd-bar button{flex:none;border:0;border-radius:10px;padding:0 16px;min-height:46px;font-size:15px;font-weight:700;cursor:pointer}
+.pd-bar .pd-print{flex:1;background:var(--accent,#2563eb);color:#fff}
+.pd-bar .pd-close{background:#eee;color:#333}
 .pd-head{border:2px solid #111;border-radius:6px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .pd-head .pd-t{font:800 20px "Archivo",sans-serif;color:#111}
 .pd-head .pd-s{font-size:13px;color:#444;margin-top:2px}
@@ -221,7 +226,8 @@ svg.pschema{width:100%;height:auto;max-height:150mm;display:block}
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff!important}
   body>*{display:none!important}
-  #printdoc{display:block!important;color:#111;font:13px/1.45 "Archivo",system-ui,sans-serif}
+  .pd-bar{display:none!important}
+  #printdoc,#printdoc.show{display:block!important;position:static!important;padding:0!important;overflow:visible!important;color:#111;font:13px/1.45 "Archivo",system-ui,sans-serif}
   #printdoc .pschema .tb{stroke:#444}.pschema .tb2{stroke:#777}.pschema .nq{fill:#111}.pschema .nqt{fill:#fff}
   .pschema .nn{fill:#111;stroke:#fff;stroke-width:3px;paint-order:stroke}
   .pschema .nf,.pschema .nd{fill:#fff;stroke:#111}.pschema .nl{fill:#fff8e1;stroke:#111}.pschema .nx{stroke:#111}
@@ -726,16 +732,20 @@ function buildPrintDoc(d){if(!R)R=calc();
     <div class="pd-sec"><h2>4 · Composizione del quadro</h2>${quadroHTML()}</div>
     <div class="pd-sec"><h2>5 · Lista materiali</h2><table class="ptab">${shoppingRows()}</table></div>
     <div class="pd-foot">Documento generato da “Schema fili impianto”. Schema orientativo di predisposizione: portate, sezioni, differenziali e la conformità alla norma CEI 64‑8 vanno verificati da un elettricista abilitato prima della realizzazione.</div>`;
-  document.getElementById('printdoc').innerHTML=html;
+  const bar=`<div class="pd-bar"><button class="pd-print" data-act="printnow">🖨 Stampa / Salva PDF</button><button class="pd-close" data-act="closedoc">✕ Chiudi</button></div>`;
+  document.getElementById('printdoc').innerHTML=bar+html;
 }
 function doExport(){const q=k=>{const el=document.querySelector('#sheet [data-ex="'+k+'"]');return el?el.value.trim():''};
   const d={titolo:q('titolo'),impresa:q('impresa'),cliente:q('cliente'),luogo:q('luogo')};
   try{localStorage.setItem(EXPKEY,JSON.stringify(d))}catch(e){}
   if(focusRoom){focusRoom=null;}buildPrintDoc(d);$('#sheet').hidden=true;
-  setTimeout(()=>{try{window.print()}catch(e){}},150);}
+  const pd=document.getElementById('printdoc');pd.classList.add('show');pd.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}}
+$('#printdoc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='printnow'){try{window.print()}catch(e){}}
+  else if(a==='closedoc'){$('#printdoc').classList.remove('show')}});
 function openExport(){const p=$('#sheet'),d=expData();
   p.innerHTML=`<div class="sh"><b>📄 Esporta PDF</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
-  <p class="small" style="margin:2px 0 10px">Compila l'intestazione, poi tocca Genera: si apre la stampa — scegli <b>Salva in PDF</b> (iPhone: Esporta → Stampa; Mac/PC: Stampa → Salva come PDF).</p>
+  <p class="small" style="margin:2px 0 10px">Compila l'intestazione, poi tocca Genera: si apre l'anteprima del documento. Lì premi <b>🖨 Stampa / Salva PDF</b> e scegli <b>Salva in PDF</b> (iPhone: in alto fai Esporta → Stampa; Mac/PC: Stampa → Salva come PDF).</p>
   <div class="arcsave">
     <input type="text" data-ex="titolo" placeholder="Titolo progetto (es. Appartamento via Roma 5)" maxlength="60" value="${esc(d.titolo||'')}">
     <input type="text" data-ex="impresa" placeholder="Impresa / installatore" maxlength="60" value="${esc(d.impresa||'')}">
