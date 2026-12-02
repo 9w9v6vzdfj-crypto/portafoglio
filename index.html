@@ -24,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
-h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 6px;font-stretch:112%;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 8px;font-stretch:112%;font-weight:800;text-wrap:balance;text-align:center}
 h2{font-size:21px;margin:26px 0 10px;font-stretch:110%}
 h4{font-size:16px;margin:16px 0 6px}
 .wrap{max-width:1240px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(4vw,12px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left))}
@@ -65,8 +65,15 @@ body.focus #palette .pt svg{width:22px;height:22px}
 body.focus .zoomc{bottom:calc(76px + env(safe-area-inset-bottom))}
 body.focus .ctl{display:flex;bottom:calc(76px + env(safe-area-inset-bottom))}
 .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:15px}
-#actbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#actbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;justify-content:center}
 #actbar .btn{min-height:42px;padding:0 13px;font-size:14px}
+#menuPanel{display:grid;gap:4px;max-width:300px;margin:0 auto 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px}
+#menuPanel[hidden]{display:none}
+#menuPanel .btn{width:100%;justify-content:flex-start;border:0;min-height:46px;font-size:15px}
+#menuPanel .btn:active{background:var(--bg)}
+#hintchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.chip{min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--acc2);color:var(--acc);font:700 13px "Archivo",sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip:active{filter:brightness(.95)}
 .del.arm{background:var(--bad);color:#fff}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 .opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
@@ -107,7 +114,7 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 .rgo{color:var(--acc);font-weight:700;font-size:13px}
 .rchips{display:flex;flex-wrap:wrap;gap:6px}
 .rchip{min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--acc2);color:var(--acc);font-weight:700;font-size:14px;cursor:pointer}
-#modesw{display:flex;gap:4px;margin:0 0 8px;background:var(--acc2);padding:4px;border-radius:12px;width:fit-content}
+#modesw{display:flex;gap:4px;margin:0 auto 8px;background:var(--acc2);padding:4px;border-radius:12px;width:fit-content}
 #modesw button{min-height:42px;padding:0 18px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
 #modesw button[aria-selected="true"]{background:var(--paper);color:var(--acc);box-shadow:0 1px 5px rgba(0,0,0,.14)}
 #plan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:var(--paper)}
@@ -197,7 +204,7 @@ body.focus .topc{display:flex}
 .legend{display:grid;gap:12px;margin:8px 0 2px}
 .lg{display:flex;align-items:center;gap:14px;font-size:14px}
 .lg svg{width:48px;height:40px;flex:none;overflow:visible}
-body.locali #actbar{display:none}
+body.locali #actbar,body.locali #menuPanel,body.locali #hintchips{display:none}
 /* ===== Documento PDF (stampa) ===== */
 #printdoc{display:none}
 #printdoc.show{display:block;position:fixed;inset:0;z-index:9999;background:#fff;color:#111;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 14px 48px;font:13px/1.45 "Archivo",system-ui,sans-serif}
@@ -241,12 +248,14 @@ svg.pquadro{width:100%;height:auto;display:block}
 </head>
 <body>
 <div class="wrap">
-  <h1>⚡ Schema fili impianto</h1>
+  <h1>⚡ Progetto elettrico</h1>
   <div class="cols">
     <div class="left">
       <div id="modesw" role="tablist" aria-label="Modalità"><button id="mLoc" role="tab" aria-selected="false">🏠 Locali</button><button id="mImp" role="tab" aria-selected="true">⚡ Impianto</button></div>
-      <div id="actbar" role="toolbar" aria-label="Menu"><button class="btn" id="rooms" title="Progetta le stanze e genera lo schema">🧩 Progetta</button><button class="btn" id="quadroBtn" title="Cosa mettere nel quadro">⚡ Quadro</button><button class="btn" id="listaBtn" title="Lista della spesa (componenti)">🛒 Lista</button><button class="btn" id="pdfBtn" title="Esporta il progetto in PDF">📄 PDF</button><button class="btn" id="archive" title="Salva e riapri i tuoi impianti">📁 Archivio</button><button class="btn" id="help" title="Guida">❓ Guida</button><button class="btn" id="altro" title="Esempio, svuota, scala">⋯ Altro</button></div>
-      <p class="hint" id="hint"></p>
+      <div id="actbar" role="toolbar" aria-label="Azioni"><button class="btn" id="rooms" title="Progetta le stanze e genera lo schema">🧩 Progetta</button><button class="btn" id="saveBtn" title="Salva il progetto nell'archivio">💾 Salva</button><button class="btn" id="menuBtn" title="Altre funzioni" aria-expanded="false" aria-controls="menuPanel">☰ Altro</button></div>
+      <div id="menuPanel" hidden role="menu"><button class="btn" id="quadroBtn" title="Cosa mettere nel quadro">⚡ Quadro</button><button class="btn" id="listaBtn" title="Lista della spesa (componenti)">🛒 Lista</button><button class="btn" id="pdfBtn" title="Esporta il progetto in PDF">📄 PDF</button><button class="btn" id="archive" title="Salva e riapri i tuoi impianti">📁 Archivio</button><button class="btn" id="help" title="Guida">❓ Guida</button><button class="btn" id="altro" title="Scala, esempio, svuota">⚙ Impostazioni</button></div>
+      <div id="hintchips"><button class="chip" id="chHow">❓ Come funziona</button><button class="chip" id="chSym">🔣 Simboli</button><button class="chip" id="chGes">✋ Gesti</button></div>
+      <p class="hint" id="hint" hidden></p>
       <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><canvas id="plan" hidden aria-label="Disegna le pareti col dito"></canvas><div id="locbar" hidden></div><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🧩 Progetta</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div><div id="roombar" hidden></div><div id="quickbar" hidden></div></div>
       <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
         <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
@@ -275,7 +284,7 @@ const TN={Q:'Quadro',F:'Scatola frutti',D:'Scatola di derivazione',L:'Punto luce
 const TUBE_IN={16:10.7,20:14.1,25:18.3,32:24.3};
 const WD={1.5:3.0,2.5:3.6};
 const QH={Fp:'Al quadro va sull’uscita fase del magnetotermico delle prese (di solito 16A).',Np:'Al quadro va sul neutro dello stesso interruttore delle prese.',Fl:'Al quadro va sull’uscita fase del magnetotermico luci (di solito 10A).',Nl:'Al quadro va sul neutro dello stesso interruttore luci.',F:'Al quadro va sull’uscita fase del magnetotermico (16A, con fili da 2,5).',N:'Al quadro va sul neutro dello stesso interruttore.',PE:'Al quadro va sulla barra o morsetto di terra.'};
-const HINT={sel:'Trascina i simboli dal basso. Tocca una scatola per i tasti rapidi; doppio tocco per le impostazioni. ❓ Guida per tutto.',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
+const HINT={sel:'',Q:'Tocca il foglio per mettere il quadro. Lo strumento resta attivo: scegli Sposta / apri per finire.',F:'Tocca per aggiungere una scatola frutti. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',D:'Tocca per aggiungere una scatola di derivazione. Continua a toccare per metterne altre; scegli Sposta / apri per finire.',L:'Tocca per aggiungere un punto luce. Continua a toccare per metterne altri; scegli Sposta / apri per finire.',tube:'Tocca la prima scatola, poi la seconda: nasce un tubo. Lo strumento resta attivo per altri tubi.',room:'Trascina per disegnare una stanza. Puoi disegnarne altre; scegli Sposta / apri per finire.'};
 /* ---- Stanze: tipi, dotazione per livello CEI 64-8 e carichi dedicati ---- */
 const LOADS={forno:'Forno',induz:'Piano induzione',lavast:'Lavastoviglie',lavatr:'Lavatrice',clima:'Condizionatore',boiler:'Scaldabagno'};
 /* p=prese, l=punti luce, c=comandi per livello [L1,L2,L3]; dl=carichi dedicati suggeriti */
@@ -567,8 +576,7 @@ function openRooms(){const p=$('#sheet');let h=`<div class="sh"><b>🧩 Progetta
   p.innerHTML=h;p.hidden=false}
 
 /* ---------- guida ---------- */
-function openHelp(){const p=$('#sheet');
-  const items=[
+const LEGIT=[
    {vb:'-50 -40 100 80',g:'<rect x="-42" y="-30" width="84" height="60" rx="6" class="nq"/><text y="9" class="nqt">Q</text>',t:'<b>Quadro</b> — da qui parte la linea (contatore / centralino).'},
    {vb:'-34 -34 68 68',g:'<rect x="-26" y="-26" width="52" height="52" rx="3" class="nd"/><path d="M-26 -26L26 26M26 -26L-26 26" class="nx"/>',t:'<b>Scatola di derivazione</b> — dove i tubi si dividono e si fanno le giunzioni.'},
    {vb:'-54 -28 108 56',g:'<rect x="-44" y="-24" width="88" height="48" rx="7" class="nf"/><rect x="-40" y="-17" width="25" height="34" rx="3" class="mp"/><text x="-27.5" y="5" class="mt">P</text><rect x="-14" y="-17" width="25" height="34" rx="3" class="mc"/><text x="-1.5" y="5" class="mt">I</text>',t:'<b>Scatola frutti</b> (503/504/506) — tiene prese (P / B / SCH) e comandi (I).'},
@@ -576,6 +584,11 @@ function openHelp(){const p=$('#sheet');
    {vb:'-22 -22 44 44',g:'<circle r="19" class="bd"/><text y="7" class="bt">3</text>',t:'<b>Numero sul tubo</b> — quanti fili passano in quel tubo (diventa rosso se è troppo pieno).'},
    {vb:'0 0 48 20',g:'<line x1="4" y1="10" x2="44" y2="10" class="tb"/><line x1="4" y1="10" x2="44" y2="10" class="tb2"/>',t:'<b>Tubo corrugato</b> — il percorso dei fili nel muro.'}
   ];
+function legendHTML(){return `<div class="legend">${LEGIT.map(it=>`<div class="lg"><svg viewBox="${it.vb}">${it.g}</svg><span>${it.t}</span></div>`).join('')}</div>`;}
+function openSimboli(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>🔣 Simboli</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>${legendHTML()}<button class="genbtn" data-act="close" style="margin-top:12px">Ho capito</button>`;p.hidden=false}
+function openGesti(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>✋ Gesti</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div><ul class="steps" style="margin:4px 0"><li><b>Trascina</b> un simbolo dalla barra in basso sul foglio.</li><li><b>Tocca</b> una scatola → compaiono i <b>tasti rapidi</b> (+ presa, + luce…).</li><li><b>Doppio tocco</b> su una scatola → le <b>impostazioni</b> (prese, comandi, diametro…).</li><li><b>Pizzica</b> per lo zoom; trascina un punto vuoto per spostarti; <b>⤢</b> inquadra tutto.</li></ul><button class="genbtn" data-act="close" style="margin-top:8px">Ho capito</button>`;p.hidden=false}
+function openHelp(){const p=$('#sheet');
+  const items=LEGIT;
   const h=`<div class="sh"><b>❓ Guida rapida</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div><div class="help">
   <h4>Due modalità: 🏠 Locali e ⚡ Impianto</h4>
   <p class="small" style="margin:2px 0 8px">In alto scegli la modalità. In <b>🏠 Locali</b> disegni la pianta: traccia le pareti <b>col dito</b> e le <b>raddrizzo</b> io (anteprima in arancione); le stanze chiuse si riconoscono da sole. Finito, <b>⚡ Vai all'impianto</b>: ogni stanza disegnata diventa una stanza su cui lavorare. In <b>⚡ Impianto</b> disegni i fili (sotto).</p>
@@ -713,14 +726,22 @@ function openArchive(){const p=$('#sheet');const a=loadArch().slice().sort((x,y)
   if(a.length)h+=`<p class="small" style="margin:10px 0 4px">Salvati:</p><ul class="rlist">${a.map(pr=>`<li class="rli2"><button class="rli" data-act="arcopen" data-id="${pr.id}"><span class="rn">${esc(pr.name)} <span class="rgo">apri ›</span></span><span class="rt">${esc(arcSummary(pr.data))} · ${new Date(pr.ts).toLocaleDateString('it-IT')}</span></button><button class="rcog" data-act="arcdel" data-id="${pr.id}" aria-label="Elimina">🗑</button></li>`).join('')}</ul>`;
   else h+=`<p class="small">Nessun impianto salvato finora.</p>`;
   p.innerHTML=h;p.hidden=false}
-function saveProject(name){const a=loadArch();name=(name||'').trim()||('Impianto '+(a.length+1));
+let curProjectName='';
+function saveProject(name,fromArchive){const a=loadArch();name=(name||'').trim()||('Impianto '+(a.length+1));
   const data=JSON.parse(JSON.stringify(S));const ex=a.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(ex){ex.data=data;ex.ts=Date.now();}else a.push({id:uid(),name,ts:Date.now(),data});
-  saveArch(a);openArchive();toast('Salvato: '+name)}
+  saveArch(a);curProjectName=name;
+  if(fromArchive){openArchive();}else{$('#sheet').hidden=true;}
+  toast('Salvato: '+name)}
+function openSave(){const p=$('#sheet');
+  p.innerHTML=`<div class="sh"><b>💾 Salva progetto</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+  <p class="small" style="margin:2px 0 10px">Dai un nome al progetto: lo ritrovi in <b>📁 Archivio</b> e lo riprendi quando vuoi, in qualsiasi fase. Salvando con lo stesso nome, aggiorni quello esistente.</p>
+  <div class="arcsave"><input type="text" data-act="savename" placeholder="Nome (es. Casa Rossi)" maxlength="40" value="${esc(curProjectName||'')}"><button class="genbtn" data-act="dosave">💾 Salva</button></div>`;
+  p.hidden=false;setTimeout(()=>{const i=document.querySelector('#sheet [data-act="savename"]');if(i)i.focus()},60)}
 function openProject(id){const pr=loadArch().find(x=>x.id===id);if(!pr)return;snap();const d=JSON.parse(JSON.stringify(pr.data));
   S={nodes:Array.isArray(d.nodes)?d.nodes:[],tubes:Array.isArray(d.tubes)?d.tubes:[],rooms:Array.isArray(d.rooms)?d.rooms:[],walls:Array.isArray(d.walls)?d.walls:[],seq:d.seq||1,scale:d.scale||0.5,view:d.view};
   S.rooms.forEach(normRoom);sel=null;pend=null;focusRoom=null;$('#sheet').hidden=true;
-  if(appMode!=='impianto')setAppMode('impianto');sync();fitView();draw();toast('Aperto: '+pr.name)}
+  if(appMode!=='impianto')setAppMode('impianto');curProjectName=pr.name;sync();fitView();draw();toast('Aperto: '+pr.name)}
 function delProject(id){saveArch(loadArch().filter(x=>x.id!==id));openArchive();toast('Impianto eliminato')}
 /* ---------- esporta PDF: dossier tecnico ---------- */
 const EXPKEY='impianto-fili-export';
@@ -811,7 +832,7 @@ function fitView(){const ar=curAR();const pts=[];
   let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});
   const pad=170;a-=pad;b-=pad;c+=pad;d+=pad;const w=cl(Math.max(c-a,(d-b)/ar),MINW,WORLD.w),hh=w*ar;
   view={x:(a+c)/2-w/2,y:(b+d)/2-hh/2,w,h:hh};applyView()}
-function setMode(m){mode=m;pend=null;document.querySelectorAll('#palette .pt[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#hint').textContent=HINT[m]||HINT.sel}
+function setMode(m){mode=m;pend=null;document.querySelectorAll('#palette .pt[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));const t=HINT[m]||HINT.sel,hn=$('#hint');hn.textContent=t;hn.hidden=!t}
 /* tocco = seleziona (mostra maniglie/evidenza); doppio tocco = apre le impostazioni */
 function selKey(o){return o.n?'n'+o.n:o.r?'r'+o.r:o.t?'t'+o.t:''}
 function dtHint(){try{if(!localStorage.getItem('impianto-fili-dt')){localStorage.setItem('impianto-fili-dt','1');toast('Tocca per selezionare · doppio tocco per le impostazioni')}}catch(e){}}
@@ -964,7 +985,8 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='addroomq'){const r=addRoom(b.dataset.t);openRooms();draw(true);return}
   if(a==='editroom'){openPanelFor({r:b.dataset.r});return}
   if(a==='pickblock'){placeBlock(b.dataset.blk);return}
-  if(a==='arcsave'){const inp=document.querySelector('#sheet [data-act="arcname"]');saveProject(inp?inp.value:'');return}
+  if(a==='arcsave'){const inp=document.querySelector('#sheet [data-act="arcname"]');saveProject(inp?inp.value:'',true);return}
+  if(a==='dosave'){const inp=document.querySelector('#sheet [data-act="savename"]');const nm=inp?inp.value.trim():'';if(!nm){toast('Scrivi un nome per salvare');if(inp)inp.focus();return}saveProject(nm,false);return}
   if(a==='genpdf'){doExport();return}
   if(a==='exampleBtn'){loadExample();return}
   if(a==='clearBtn'){if(clrArm&&Date.now()-clrArm<3000){clrArm=0;clearSheet()}else{clrArm=Date.now();b.textContent='Tocca ancora per svuotare';b.classList.add('arm');setTimeout(()=>{const bb=document.querySelector('#sheet [data-act="clearBtn"]');if(bb&&Date.now()-clrArm>=3000){bb.textContent='🗑 Svuota il foglio';bb.classList.remove('arm')}},3000)}return}
@@ -981,7 +1003,7 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='dupnode'){snap();const c=JSON.parse(JSON.stringify(n));c.id=uid();c.name=nextName(n.t);c.x=cl(sn(n.x+60),40,MX);c.y=cl(sn(n.y+60),40,MY);if(Array.isArray(c.dev))c.dev=c.dev.map(d=>({...d,id:uid()}));S.nodes.push(c);sel={n:c.id};draw();toast('Copia creata')}
   if(a==='delnode'){snap();S.nodes=S.nodes.filter(x=>x.id!==n.id);S.tubes=S.tubes.filter(t=>t.a!==n.id&&t.b!==n.id);
     S.nodes.forEach(x=>{if(x.with===n.id)x.with=null;x.dev.forEach(d=>{if(d.l===n.id)d.l=null})});deselect()}});
-sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname'||a==='arcname')return;if(a==='scaleSel'){S.scale=+v;draw();return}snap();
+sh.addEventListener('change',e=>{const a=e.target.dataset.act,v=e.target.value;if(!a||a==='name'||a==='rname'||a==='arcname'||a==='savename')return;if(a==='scaleSel'){S.scale=+v;draw();return}snap();
   if(a==='addroom'){if(v){const r=addRoom(v);openRooms();draw(true)}return}
   if(sel?.r){const r=S.rooms.find(x=>x.id===sel.r);if(!r)return;
     if(a==='rtype'){r.type=v;const d=dotOf2(r.type,r.level);r.p10=d.p10;r.p16=d.p16;r.lights=d.lights.slice();r.loads=(ROOMT[r.type]?.dl||[]).slice();
@@ -1005,6 +1027,15 @@ $('#rep').addEventListener('click',e=>{if(e.target.closest('[data-copylist]')){c
 function closeSel(){sel=null;wantPanel=false;lastTap=null}
 $('#rooms').addEventListener('click',()=>{closeSel();openRooms()});
 $('#help').addEventListener('click',()=>{closeSel();openHelp()});
+function closeMenu(){const pn=$('#menuPanel'),mb=$('#menuBtn');if(pn&&!pn.hidden){pn.hidden=true;mb.setAttribute('aria-expanded','false');mb.textContent='☰ Altro'}}
+function toggleMenu(){const pn=$('#menuPanel'),mb=$('#menuBtn'),willOpen=pn.hidden;pn.hidden=!willOpen;mb.setAttribute('aria-expanded',String(willOpen));mb.textContent=willOpen?'☰ Chiudi':'☰ Altro'}
+$('#saveBtn').addEventListener('click',()=>{closeMenu();closeSel();openSave()});
+$('#menuBtn').addEventListener('click',e=>{e.stopPropagation();toggleMenu()});
+$('#menuPanel').addEventListener('click',()=>closeMenu());
+$('#chHow').addEventListener('click',()=>{closeSel();openHelp()});
+$('#chSym').addEventListener('click',()=>{closeSel();openSimboli()});
+$('#chGes').addEventListener('click',()=>{closeSel();openGesti()});
+document.addEventListener('click',e=>{const pn=$('#menuPanel');if(!pn||pn.hidden)return;if(e.target.closest('#menuPanel')||e.target.closest('#menuBtn'))return;closeMenu()});
 $('#frooms').addEventListener('click',()=>{closeSel();openRooms()});
 $('#fquadro').addEventListener('click',()=>{closeSel();openQuadro()});
 $('#fshop').addEventListener('click',()=>{closeSel();openShopping()});
@@ -1022,7 +1053,7 @@ $('#zfull').addEventListener('click',toggleFull);
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(applyView,120)});
 function loadExample(){snap();S=example();if(!Array.isArray(S.walls))S.walls=[];sel=null;focusRoom=null;$('#sheet').hidden=true;if(appMode!=='impianto')setAppMode('impianto');sync();draw();toast('Esempio caricato (puoi annullare)')}
 function clearSheet(){snap();S={nodes:[],tubes:[],seq:1,scale:S.scale,rooms:[],walls:[],view:S.view};sel=null;focusRoom=null;$('#sheet').hidden=true;if(appMode!=='impianto')setAppMode('impianto');setMode('sel');draw();toast('Foglio svuotato (puoi annullare)')}
-function openAltro(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>⋯ Altro</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
+function openAltro(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>⚙ Impostazioni</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>
   <label style="display:block;margin:2px 0 14px">1 quadretto = <select data-act="scaleSel">${[['0.25','25 cm'],['0.5','50 cm'],['1','1 m']].map(([v,l])=>`<option value="${v}"${(''+(S.scale||0.5))===v?' selected':''}>${l}</option>`).join('')}</select> <span class="small">· solo riferimento per gli spazi</span></label>
   <button class="btn" data-act="exampleBtn" style="width:100%;justify-content:center;margin-bottom:8px">Carica lo schema d'esempio</button>
   <button class="del" data-act="clearBtn">🗑 Svuota il foglio</button>`;p.hidden=false}
