@@ -214,6 +214,8 @@ body.locali #actbar{display:none}
 .pd-sec h2{font:800 15px "Archivo",sans-serif;color:#111;margin:0 0 6px;padding-bottom:3px;border-bottom:1.5px solid #111}
 .pframe{border:1px solid #111;border-radius:4px;padding:6px;background:#fff}
 svg.pschema{width:100%;height:auto;max-height:150mm;display:block}
+svg.pquadro{width:100%;height:auto;display:block}
+.pq-cap{font-size:11px;color:#555;margin-bottom:4px;font-weight:600}
 .pleg{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12px;color:#222}
 .pleg b{color:#111}
 .ptab{width:100%;border-collapse:collapse;font-size:12px}
@@ -644,6 +646,33 @@ function quadroHTML(){const q=quadroData();
   h+=`<p style="margin:10px 0 0"><b>Moduli:</b> ~${q.used} usati → serve un <b>centralino da ${q.panelSize} moduli</b> (con riserva per il futuro).</p>`;
   h+=`<p class="small">Conteggio: ~2 moduli per interruttore (1P+N o 2P). Proposta orientativa su ${q.nPrese} prese e ${q.nLuci} punti luce${q.loads.length?' + carichi dedicati ('+q.loads.map(k=>esc(LOADS[k]||k)).join(', ')+')':''}. Portate, differenziali e sezioni vanno verificati in base a potenza contrattuale, lunghezze e tipo di cavo: il dimensionamento del quadro spetta a un elettricista abilitato.</p>`;
   return h}
+function quadroSVG(){const qd=quadroData();const cs=qd.circuits;if(!cs.length)return'';
+  const nDiff=Math.max(1,qd.nDiff);const groups=Array.from({length:nDiff},()=>[]);cs.forEach((c,i)=>groups[i%nDiff].push(c));
+  const padX=40,busY=96,colW=108;const W=Math.max(640,padX*2+cs.length*colW),H=360;
+  let g=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+  g+=`<text x="${padX}" y="26" font-size="12" font-weight="700" fill="#1f2a37">LINEA</text>`;
+  g+=`<line x1="${padX+8}" y1="34" x2="${padX+8}" y2="${busY}" stroke="#1f2a37" stroke-width="2.5"/>`;
+  g+=`<g transform="translate(${padX+8},56)"><circle r="4" fill="#1f2a37"/><line x1="0" y1="4" x2="14" y2="-10" stroke="#1f2a37" stroke-width="2"/><circle cx="0" cy="18" r="4" fill="none" stroke="#1f2a37" stroke-width="2"/></g>`;
+  g+=`<text x="${padX+22}" y="60" font-size="11" fill="#33455c">Gen. 2P</text>`;
+  const busX2=W-padX;g+=`<line x1="${padX+8}" y1="${busY}" x2="${busX2}" y2="${busY}" stroke="#1f2a37" stroke-width="3"/>`;
+  let col=0;
+  groups.forEach(grp=>{if(!grp.length)return;
+    const gx0=padX+8+col*colW,gx1=padX+8+(col+grp.length-1)*colW,diffY=busY+34,subY=diffY+30,mid=(gx0+gx1)/2;
+    g+=`<line x1="${mid}" y1="${busY}" x2="${mid}" y2="${diffY}" stroke="#1f2a37" stroke-width="2"/>`;
+    g+=`<g transform="translate(${mid},${diffY+10})"><rect x="-16" y="-10" width="32" height="20" rx="2" fill="#fff" stroke="#1f2a37" stroke-width="1.8"/><text y="5" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2a37">&#916;</text></g>`;
+    g+=`<text x="${mid}" y="${diffY+34}" text-anchor="middle" font-size="10" fill="#33455c">Diff. 30mA tipo A</text>`;
+    const sbY=subY+18;if(grp.length>1)g+=`<line x1="${gx0}" y1="${sbY}" x2="${gx1}" y2="${sbY}" stroke="#1f2a37" stroke-width="2"/>`;
+    g+=`<line x1="${mid}" y1="${diffY+20}" x2="${mid}" y2="${sbY}" stroke="#1f2a37" stroke-width="2"/>`;
+    grp.forEach(c=>{const cx=padX+8+col*colW;col++;const dropTop=sbY,y2=H-70;
+      g+=`<line x1="${cx}" y1="${dropTop}" x2="${cx}" y2="${y2}" stroke="#1f2a37" stroke-width="2"/>`;
+      g+=`<g transform="translate(${cx},${dropTop+24})"><rect x="-13" y="-13" width="26" height="26" rx="2" fill="#fff" stroke="#1f2a37" stroke-width="1.8"/><path d="M-6 6 L2 -6" stroke="#1f2a37" stroke-width="2"/></g>`;
+      g+=`<text x="${cx}" y="${dropTop+58}" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2a37">${c.a}A</text>`;
+      g+=`<text x="${cx}" y="${dropTop+72}" text-anchor="middle" font-size="10" fill="#5b6b82">${fs(c.sec)} mm&#178;</text>`;
+      g+=`<g transform="translate(${cx},${y2+6})"><text transform="rotate(32)" font-size="11" font-weight="600" fill="#1f2a37">${esc(c.n)}${c.ded?' &#9679;':''}</text></g>`;});
+  });
+  g+=`<text x="${padX}" y="${H-10}" font-size="10" fill="#8a97a8">&#9679; = circuito dedicato &#183; Centralino ${qd.panelSize} moduli &#183; Valori orientativi, da verificare da elettricista abilitato</text>`;
+  return `<svg class="pquadro" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
 function openQuadro(){const p=$('#sheet');p.innerHTML=`<div class="sh"><b>⚡ Il quadro</b><button class="x" data-act="close" aria-label="Chiudi">×</button></div>${quadroHTML()}`;p.hidden=false}
 
 /* ---------- blocchi pronti: sotto-impianti già cablati ---------- */
@@ -729,7 +758,7 @@ function buildPrintDoc(d){if(!R)R=calc();
     <div class="pd-sec"><h2>Legenda</h2><div class="pleg">${leg}</div></div>
     <div class="pd-sec"><h2>2 · Fili per ogni tubo</h2>${tubi}</div>
     <div class="pd-sec"><h2>3 · Cosa fare in ogni scatola</h2>${scat||'<p>—</p>'}</div>
-    <div class="pd-sec"><h2>4 · Composizione del quadro</h2>${quadroHTML()}</div>
+    <div class="pd-sec"><h2>4 · Composizione del quadro</h2>${(()=>{const s=quadroSVG();return s?`<div class="pframe" style="margin-bottom:10px"><div class="pq-cap">Schema unifilare (orientativo)</div>${s}</div>`:''})()}${quadroHTML()}</div>
     <div class="pd-sec"><h2>5 · Lista materiali</h2><table class="ptab">${shoppingRows()}</table></div>
     <div class="pd-foot">Documento generato da “Schema fili impianto”. Schema orientativo di predisposizione: portate, sezioni, differenziali e la conformità alla norma CEI 64‑8 vanno verificati da un elettricista abilitato prima della realizzazione.</div>`;
   const bar=`<div class="pd-bar"><button class="pd-print" data-act="printnow">🖨 Stampa / Salva PDF</button><button class="pd-close" data-act="closedoc">✕ Chiudi</button></div>`;
