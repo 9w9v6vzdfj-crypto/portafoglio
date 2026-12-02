@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova voce — Schema fili impianto</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fa;color:#1f2a37;font:16px/1.5 -apple-system,system-ui,sans-serif;padding:16px;max-width:640px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 2px}
+  .sub{color:#5b6b82;margin:0 0 16px;font-size:14px}
+  .card{background:#fff;border:1px solid #d7dde6;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card p{margin:4px 0 12px;font-size:14px;color:#44566b}
+  button{width:100%;border:0;border-radius:12px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;color:#fff;background:#2563eb;-webkit-tap-highlight-color:transparent}
+  button.mic{background:#0b9f6a}
+  button:active{filter:brightness(.92)}
+  .status{margin-top:12px;font-size:15px;min-height:22px}
+  .status b{color:#0b1b2b}
+  .heard{margin-top:10px;background:#eef3fb;border-radius:10px;padding:12px;font-size:16px;display:none}
+  .heard.show{display:block}
+  .ok{color:#0b9f6a;font-weight:700}
+  .bad{color:#b42318;font-weight:700}
+  .compat{font-size:13px;color:#44566b}
+  .compat div{padding:3px 0;border-top:1px solid #eef1f5}
+  .note{font-size:13px;color:#6b7a8d;background:#fff8e1;border:1px solid #f0e2a8;border-radius:10px;padding:12px;margin-top:4px}
+  code{background:#eef1f5;padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+  <h1>🎙️ Prova voce</h1>
+  <p class="sub">Test rapido: il tuo iPhone riesce a (1) parlarti e (2) capirti nel browser? Apri questa pagina in <b>Safari</b> (non dall'icona sulla home).</p>
+
+  <div class="card">
+    <h2>1 · L'app ti risponde a voce</h2>
+    <p>Questo di solito funziona bene su iPhone.</p>
+    <button id="say">🔊 Fai parlare l'app</button>
+    <div class="status" id="sayStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2>2 · L'app ti capisce</h2>
+    <p>Tocca, poi di' una frase, per esempio:<br><i>«Cosa infilo tra la esse quattro e la derivazione?»</i></p>
+    <button class="mic" id="listen">🎤 Tocca e parla</button>
+    <div class="status" id="listenStatus"></div>
+    <div class="heard" id="heard"></div>
+  </div>
+
+  <div class="card">
+    <h2>Compatibilità rilevata</h2>
+    <div class="compat" id="compat"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+<script>
+(function(){
+  var sayStatus=document.getElementById('sayStatus');
+  var listenStatus=document.getElementById('listenStatus');
+  var heard=document.getElementById('heard');
+  var compat=document.getElementById('compat');
+  var note=document.getElementById('note');
+
+  var hasTTS = 'speechSynthesis' in window;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var hasSTT = !!SR;
+  var standalone = (window.navigator.standalone === true);
+
+  function row(label, ok){ return '<div>'+label+': <span class="'+(ok?'ok':'bad')+'">'+(ok?'sì':'no')+'</span></div>'; }
+  compat.innerHTML =
+    row('Voce in uscita (l\'app parla)', hasTTS) +
+    row('Voce in entrata (ti ascolta)', hasSTT) +
+    '<div>Modalità: '+(standalone?'app installata (home)':'Safari normale')+'</div>';
+
+  if(standalone){
+    note.textContent = 'Sei nell\'app installata sulla home: qui il microfono spesso NON funziona. Apri questo stesso indirizzo in Safari (scheda normale) e riprova.';
+  } else if(!hasSTT){
+    note.textContent = 'Il tuo browser non espone il riconoscimento vocale: la parte "ti ascolta" non andrà. La risposta a voce invece può funzionare.';
+  } else {
+    note.textContent = 'Tutto rilevato. Fai le due prove qui sopra. Per la parte "ascolto" servirà dare il permesso al microfono e, di solito, una connessione internet.';
+  }
+
+  // ---- 1. Sintesi vocale (output) ----
+  function speak(text, onend){
+    if(!hasTTS){ sayStatus.innerHTML='<span class="bad">Sintesi vocale non disponibile.</span>'; return; }
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='it-IT'; u.rate=1;
+      var voices=window.speechSynthesis.getVoices()||[];
+      var it=voices.find(function(v){return /it(-|_)IT/i.test(v.lang)});
+      if(it) u.voice=it;
+      u.onend=function(){ if(onend)onend(); };
+      window.speechSynthesis.speak(u);
+    }catch(e){ sayStatus.innerHTML='<span class="bad">Errore: '+e.message+'</span>'; }
+  }
+
+  document.getElementById('say').addEventListener('click', function(){
+    sayStatus.innerHTML='<b>Sto parlando…</b> (alza il volume e togli il silenzioso)';
+    speak('Tra la scatola esse quattro e la derivazione passano tre fili: fase luci marrone uno e mezzo, navetta grigio uno e mezzo, e ritorno nero uno e mezzo.', function(){
+      sayStatus.innerHTML='<span class="ok">✓ Hai sentito la voce? Allora la risposta parlata funziona.</span>';
+    });
+  });
+
+  // ---- 2. Riconoscimento vocale (input) ----
+  var rec=null, listening=false;
+  document.getElementById('listen').addEventListener('click', function(){
+    if(!hasSTT){ listenStatus.innerHTML='<span class="bad">Riconoscimento vocale non disponibile su questo browser.</span>'; return; }
+    if(listening){ try{rec.stop()}catch(e){} return; }
+    try{
+      rec=new SR();
+      rec.lang='it-IT'; rec.interimResults=true; rec.maxAlternatives=1;
+      heard.classList.remove('show'); heard.textContent='';
+      listenStatus.innerHTML='<b>Ti ascolto…</b> parla adesso';
+      listening=true;
+      rec.onresult=function(ev){
+        var txt=''; for(var i=0;i<ev.results.length;i++){ txt+=ev.results[i][0].transcript; }
+        heard.classList.add('show');
+        heard.innerHTML='Ho sentito:<br><b>“'+txt+'”</b>';
+      };
+      rec.onerror=function(ev){
+        listening=false;
+        var m=ev.error;
+        var msg = m==='not-allowed'||m==='service-not-allowed' ? 'Permesso microfono negato. Vai in Impostazioni → Safari → Microfono, o riprova e concedi il permesso.'
+                : m==='no-speech' ? 'Non ho sentito nulla. Riprova parlando più vicino.'
+                : m==='network' ? 'Serve internet per il riconoscimento (manca connessione).'
+                : 'Errore: '+m;
+        listenStatus.innerHTML='<span class="bad">'+msg+'</span>';
+      };
+      rec.onend=function(){
+        listening=false;
+        if(heard.classList.contains('show')){
+          listenStatus.innerHTML='<span class="ok">✓ Ti ha capito! Il tuo iPhone trascrive la voce.</span>';
+          var t=(heard.textContent||'').toLowerCase();
+          if(t.indexOf('s4')>=0 || t.indexOf('esse quattro')>=0 || t.indexOf('deriv')>=0){
+            speak('Tra la scatola esse quattro e la derivazione passano tre fili: fase luci, navetta e ritorno.');
+          }
+        } else {
+          listenStatus.innerHTML='<span class="bad">Non è arrivata nessuna trascrizione.</span>';
+        }
+      };
+      rec.start();
+    }catch(e){
+      listening=false;
+      listenStatus.innerHTML='<span class="bad">Non parte: '+e.message+'</span>';
+    }
+  });
+
+  // iOS carica le voci in ritardo
+  if(hasTTS && typeof speechSynthesis.onvoiceschanged !== 'undefined'){
+    speechSynthesis.onvoiceschanged=function(){};
+  }
+})();
+</script>
+</body>
+</html>
