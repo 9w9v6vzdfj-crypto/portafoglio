@@ -127,7 +127,7 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 body.locali #cv{visibility:hidden}
 body.locali .zoomc,body.locali .ctl,body.locali .topc,body.locali #palette,body.locali .opts,body.locali #hint,body.locali #rep,body.locali .foot{display:none}
 /* stanze */
-.rm-r{fill:light-dark(#eff3f9,#19212b);stroke:var(--mut);stroke-width:2;stroke-dasharray:8 5}
+.rm-r{fill:light-dark(#e9f0fb,#19212b);stroke:light-dark(#6f86ac,#8293ad);stroke-width:3;stroke-dasharray:11 6}
 .rm-r.sel{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:none}
 .rm-l{font:700 18px "Archivo",sans-serif;fill:var(--mut);pointer-events:none}
 .rm-s{font:600 14px "Archivo",sans-serif;fill:var(--mut);pointer-events:none;opacity:.85}
@@ -1192,9 +1192,25 @@ function syncRoomsFromPlan(){
   const planW=Math.max(1,maxX-minX),planH=Math.max(1,maxY-minY),marg=160,availW=WORLD.w-2*marg,availH=WORLD.h-2*marg;
   const k=Math.max(.1,Math.min(availW/planW,availH/planH));
   const offX=marg+(availW-planW*k)/2,offY=marg+(availH-planH*k)/2;
-  let added=0,base=S.rooms.length;
-  regs.forEach(rg=>{const b=rg.bbox;
-    const x=sn((b.x-minX)*k+offX),y=sn((b.y-minY)*k+offY),w=Math.max(80,sn(b.w*k)),h=Math.max(80,sn(b.h*k));
+  let base=S.rooms.length;
+  const CL=20; // dimensione cella del disegno
+  const rects=regs.map(rg=>{const b=rg.bbox;return {x:(b.x-minX)*k+offX,y:(b.y-minY)*k+offY,w:b.w*k,h:b.h*k};});
+  /* allinea i bordi quasi coincidenti delle stanze adiacenti (entro ~1,5 muri scalati):
+     due bordi così vicini sono lo stesso muro → stesso valore, così le stanze si toccano senza buchi né sovrapposizioni */
+  const T=CL*k*1.5;
+  function snapAxis(getA,getB,set){
+    const edges=[];rects.forEach((r,i)=>{edges.push({v:getA(r),i,s:0});edges.push({v:getB(r),i,s:1});});
+    edges.sort((p,q)=>p.v-q.v);
+    const clusters=[[edges[0]]];
+    for(let j=1;j<edges.length;j++){const cur=clusters[clusters.length-1];const sameRoom=cur.some(e=>e.i===edges[j].i);
+      if(!sameRoom&&edges[j].v-cur[cur.length-1].v<=T)cur.push(edges[j]);else clusters.push([edges[j]]);}
+    const val=new Map();clusters.forEach(cc=>{const m=cc.reduce((s,e)=>s+e.v,0)/cc.length;cc.forEach(e=>val.set(e.i+'_'+e.s,m));});
+    rects.forEach((r,i)=>set(r,val.get(i+'_0'),val.get(i+'_1')));
+  }
+  snapAxis(r=>r.x,r=>r.x+r.w,(r,a,b)=>{r.x=a;r.w=Math.max(b-a,CL*k);});
+  snapAxis(r=>r.y,r=>r.y+r.h,(r,a,b)=>{r.y=a;r.h=Math.max(b-a,CL*k);});
+  let added=0;
+  rects.forEach(r0=>{const x=sn(r0.x),y=sn(r0.y),w=Math.max(80,sn(r0.w)),h=Math.max(80,sn(r0.h));
     let kk=base+added+1,name='Stanza '+kk;while(S.rooms.some(r=>r.name===name)){kk++;name='Stanza '+kk;}
     const d=dotOf2('altro',2);
     S.rooms.push({id:uid(),type:'altro',level:2,name,x:cl(x,20,MX-w),y:cl(y,20,MY-h),w,h,p10:d.p10,p16:d.p16,lights:d.lights.slice(),loads:[],fromPlan:true});added++;});
