@@ -126,6 +126,9 @@ select,input[type=text]{font:16px "Archivo",sans-serif;min-height:44px;padding:0
 #locbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 body.locali #cv{visibility:hidden}
 body.locali .zoomc,body.locali .ctl,body.locali .topc,body.locali #palette,body.locali .opts,body.locali #hint,body.locali #rep,body.locali .foot{display:none}
+/* in modalità Locali il foglio da disegno usa tutta la larghezza (niente colonna vuota a destra su iPad/desktop) */
+body.locali .cols{grid-template-columns:1fr}
+body.locali .left{position:static}
 /* stanze */
 .rm-r{fill:light-dark(#e9f0fb,#19212b);stroke:light-dark(#6f86ac,#8293ad);stroke-width:3;stroke-dasharray:11 6}
 .rm-r.sel{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:none}
