@@ -261,10 +261,10 @@ svg.pquadro{width:100%;height:auto;display:block}
       <p class="hint" id="hint" hidden></p>
       <div class="sheetwrap"><svg id="cv" viewBox="0 0 800 1000" role="img" aria-label="Pianta dell'impianto"></svg><canvas id="plan" hidden aria-label="Disegna le pareti col dito"></canvas><div id="locbar" hidden></div><div class="zoomc" role="group" aria-label="Zoom e schermo"><button id="zfull" aria-label="Schermo intero" title="Disegna a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></svg></button><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button><button id="zfit" aria-label="Adatta allo schermo" title="Inquadra tutto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="ctl" role="group" aria-label="Modifiche"><button id="fundo" aria-label="Annulla" title="Annulla">↶</button><button id="fredo" aria-label="Rifai" title="Rifai">↷</button></div><div class="topc" role="group" aria-label="Menu"><button id="frooms">🧩 Progetta</button><button id="fquadro">⚡ Quadro</button><button id="fshop">🛒 Lista</button><button id="fhelp">❓ Guida</button></div><div id="roombar" hidden></div><div id="quickbar" hidden></div></div>
       <div id="palette" role="toolbar" aria-label="Componenti da trascinare sul foglio">
-        <button class="pt" data-add="Q" title="Trascina sul foglio per mettere il quadro"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
-        <button class="pt" data-add="F" title="Trascina sul foglio per mettere una scatola frutti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
-        <button class="pt" data-add="D" title="Trascina sul foglio per mettere una derivazione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Deriv.</button>
-        <button class="pt" data-add="L" title="Trascina sul foglio per mettere un punto luce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Luce</button>
+        <button class="pt" data-add="Q" title="Tocca per aggiungere il quadro (o trascinalo)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor"/></svg>Quadro</button>
+        <button class="pt" data-add="F" title="Tocca per aggiungere una scatola (o trascinala)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="9" rx="2"/><path d="M9 8v9M15 8v9"/></svg>Scatola</button>
+        <button class="pt" data-add="D" title="Tocca per aggiungere una derivazione (o trascinala)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14"/><path d="M5 5l14 14M19 5L5 19"/></svg>Deriv.</button>
+        <button class="pt" data-add="L" title="Tocca per aggiungere un punto luce (o trascinalo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>Luce</button>
         <button class="pt" id="blocks" title="Inserisci un pezzo già cablato (luce da 2/3 punti, doppia presa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Blocchi</button>
         <button class="pt mode" data-mode="tube" aria-pressed="false" title="Collega due scatole con un tubo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 2"><path d="M3 18L21 6"/></svg>Tubo</button>
       </div>
@@ -458,8 +458,9 @@ function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g"
         m+=`<rect x="${x+1.5}" y="-17" width="${mw-3}" height="34" rx="3" class="${d.k==='cmd'?'mc':'mp'}"/><text x="${x+mw/2}" y="5" class="mt">${sy}</text>`;x+=mw});
       g=`<rect x="${-w/2}" y="-24" width="${w}" height="48" rx="7" class="nf"/>${m}`}
     const hr=n.t==='F'?n.mod*14+22:48;
-    const lnk=s&&!p?`<g data-link="${n.id}" class="lnkh"><circle cx="${hr+4}" cy="0" r="19" class="lnkh-c"/><line x1="${hr-4}" y1="0" x2="${hr+12}" y2="0" class="lnkh-i"/><circle cx="${hr-4}" cy="0" r="3" class="lnkh-d"/><circle cx="${hr+12}" cy="0" r="3" class="lnkh-d"/></g>`:'';
-    h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}">${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text>${lnk}</g>`});
+    const lnk=s&&!p?`<g data-link="${n.id}" class="lnkh"><circle cx="${hr+4}" cy="0" r="30" fill="transparent"/><circle cx="${hr+4}" cy="0" r="19" class="lnkh-c"/><line x1="${hr-4}" y1="0" x2="${hr+12}" y2="0" class="lnkh-i"/><circle cx="${hr-4}" cy="0" r="3" class="lnkh-d"/><circle cx="${hr+12}" cy="0" r="3" class="lnkh-d"/></g>`:'';
+    const hw=n.t==='Q'?42:n.t==='F'?(n.mod*28+12)/2:n.t==='D'?26:24,hh=n.t==='Q'?30:24,HP=12;
+    h+=`<g data-n="${n.id}" transform="translate(${n.x},${n.y})" class="${p?'pend':''}"><rect x="${-(hw+HP)}" y="${-(hh+HP)}" width="${2*(hw+HP)}" height="${2*(hh+HP)}" fill="transparent"/>${s||p?`<circle r="${hr}" class="halo"/>`:''}${g}<text y="${n.t==='Q'?56:50}" class="nn">${esc(n.name)}</text>${lnk}</g>`});
   if(linking){const sf=N(linking.from);if(sf&&linking.cur)h+=`<line x1="${sf.x}" y1="${sf.y}" x2="${linking.cur.x}" y2="${linking.cur.y}" class="lnkline"/>`;
     if(linking.over){const o=N(linking.over);if(o)h+=`<circle cx="${o.x}" cy="${o.y}" r="${(o.t==='F'?o.mod*14+22:48)+10}" class="lnktgt"/>`}}
   if(!S.nodes.length)h+=`<text x="${view.x+view.w/2}" y="${view.y+view.h/2}" class="nn" style="font-size:20px">Trascina i simboli dalla barra in basso</text>`;
@@ -883,6 +884,7 @@ function quickbar(){const qb=$('#quickbar');if(!qb)return;
     const top=ny>wr.height*0.5?ny-off-bh:ny+off;
     qb.style.left=cl(nx,bw/2+8,Math.max(bw/2+8,wr.width-bw/2-8))+'px';
     qb.style.top=cl(top,6,Math.max(6,wr.height-bh-6))+'px';}catch(e){}}
+function nearestNode(wp,exceptId){let best=null,bd=Infinity;S.nodes.forEach(n=>{if(n.id===exceptId)return;if(focusRoom&&roomOf(n)!==focusRoom)return;const hr=n.t==='F'?n.mod*14+22:48;const d=Math.hypot(wp.x-n.x,wp.y-n.y);if(d<hr+26&&d<bd){bd=d;best=n.id}});return best}
 sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size>=2){drag=null;pan=null;roomDraft=null;const q=[...pointers.values()];
@@ -905,7 +907,7 @@ sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(
   if(pinch&&pointers.size<2)pinch=null;
   if(pinch&&pointers.size>=2){const q=[...pointers.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2;
     if(d>0&&pinch.d>0)zoomAt(cx,cy,pinch.d/d);panScreen(cx-pinch.cx,cy-pinch.cy);pinch.d=d;pinch.cx=cx;pinch.cy=cy;return}
-  if(linking){const q=pt(e);linking.cur={x:q.x,y:q.y};const el=document.elementFromPoint(e.clientX,e.clientY);const g=el&&el.closest?el.closest('[data-n]'):null;linking.over=(g&&g.dataset.n!==linking.from)?g.dataset.n:null;draw(true,true);return}
+  if(linking){const q=pt(e);linking.cur={x:q.x,y:q.y};const el=document.elementFromPoint(e.clientX,e.clientY);const g=el&&el.closest?el.closest('[data-n]'):null;linking.over=(g&&g.dataset.n!==linking.from)?g.dataset.n:(nearestNode(q,linking.from)||null);draw(true,true);return}
   if(roomDraft){const q=pt(e);roomDraft.x=q.x;roomDraft.y=q.y;draw(true,true);return}
   if(roomResize){const r=S.rooms.find(x=>x.id===roomResize.id);if(!r){roomResize=null;return}const q=pt(e);
     if(!roomResize.snapped){snap();roomResize.snapped=true}
@@ -923,9 +925,9 @@ sv.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(
   if(!drag)return;const p=pt(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<8)return;drag.moved=true;
   if(!drag.snapped){snap();drag.snapped=true}const n=N(drag.id);const nx=cl(sn(p.x-drag.dx),40,MX),ny=cl(sn(p.y-drag.dy),40,MY);if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;draw(true,true)}});
 function ptrEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
-  if(linking){const lk=linking;linking=null;
-    if(lk.over&&lk.over!==lk.from){if(S.tubes.some(t=>(t.a===lk.from&&t.b===lk.over)||(t.a===lk.over&&t.b===lk.from)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:lk.from,b:lk.over,d:20});toast('Tubo creato')}}
-    else toast('Rilascia su un’altra scatola per collegarla');draw();return}
+  if(linking){const lk=linking;linking=null;const tgt=(lk.over&&lk.over!==lk.from)?lk.over:nearestNode(lk.cur,lk.from);
+    if(tgt&&tgt!==lk.from){if(S.tubes.some(t=>(t.a===lk.from&&t.b===tgt)||(t.a===tgt&&t.b===lk.from)))toast('Tubo già presente');else{snap();S.tubes.push({id:uid(),a:lk.from,b:tgt,d:20});toast('Tubo creato')}}
+    else toast('Rilascia vicino a un’altra scatola per collegarla');draw();return}
   if(roomDraft){const rd=roomDraft;roomDraft=null;const w=Math.abs(rd.x-rd.x0),hh=Math.abs(rd.y-rd.y0);snap();
     let rc;if(w<60||hh<60)rc={x:sn(rd.x0)-150,y:sn(rd.y0)-120,w:300,h:240};
     else rc={x:sn(Math.min(rd.x0,rd.x)),y:sn(Math.min(rd.y0,rd.y)),w:sn(w),h:sn(hh)};
@@ -949,9 +951,9 @@ $('#zfit').addEventListener('click',fitView);
 /* --- palette: trascina un simbolo sul foglio per crearlo --- */
 function c2w(cx,cy){const p=sv.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(sv.getScreenCTM().inverse())}
 function placeNodeAt(type,cx,cy){const r=sv.getBoundingClientRect();const x=cl(cx,r.left+2,r.right-2),y=cl(cy,r.top+2,r.bottom-2),w=c2w(x,y);
-  if(type==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return}
-  snap();const n={id:uid(),t:type,x:cl(sn(w.x),40,MX),y:cl(sn(w.y),40,MY),name:nextName(type),mod:3,dev:[],with:null};if(focusRoom&&type!=='Q')n.room=focusRoom;S.nodes.push(n);sel=null;draw();toast((TN[type]||'Elemento')+' aggiunt'+(type==='L'?'o':'a'))}
-function placeNodeCenter(type){const r=sv.getBoundingClientRect();placeNodeAt(type,r.left+r.width/2,r.top+r.height/2)}
+  if(type==='Q'&&S.nodes.some(n=>n.t==='Q')){toast('Il quadro c’è già: spostalo');return null}
+  snap();const n={id:uid(),t:type,x:cl(sn(w.x),40,MX),y:cl(sn(w.y),40,MY),name:nextName(type),mod:3,dev:[],with:null};if(focusRoom&&type!=='Q')n.room=focusRoom;S.nodes.push(n);sel=null;draw();toast((TN[type]||'Elemento')+' aggiunt'+(type==='L'?'o':'a'));return n}
+function placeNodeCenter(type){const r=sv.getBoundingClientRect();const n=placeNodeAt(type,r.left+r.width/2,r.top+r.height/2);if(n)toast('Aggiunt'+(type==='L'?'o':'a')+' al centro — trascina dove vuoi');return n}
 const palette=$('#palette');let pdrag=null;
 function killGhost(){if(pdrag&&pdrag.ghost&&pdrag.ghost.parentNode)pdrag.ghost.parentNode.removeChild(pdrag.ghost);pdrag=null}
 palette.addEventListener('pointerdown',e=>{const tile=e.target.closest('.pt[data-add]');if(!tile)return;e.preventDefault();
@@ -995,8 +997,8 @@ sh.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='clearBtn'){if(clrArm&&Date.now()-clrArm<3000){clrArm=0;clearSheet()}else{clrArm=Date.now();b.textContent='Tocca ancora per svuotare';b.classList.add('arm');setTimeout(()=>{const bb=document.querySelector('#sheet [data-act="clearBtn"]');if(bb&&Date.now()-clrArm>=3000){bb.textContent='🗑 Svuota il foglio';bb.classList.remove('arm')}},3000)}return}
   if(a==='arcopen'){openProject(b.dataset.id);return}
   if(a==='arcdel'){const id=b.dataset.id;if(delArm===id){delArm=null;delProject(id)}else{delArm=id;b.textContent='Sicuro?';b.classList.add('arm');setTimeout(()=>{if(delArm===id){delArm=null;b.textContent='🗑';b.classList.remove('arm')}},2500)}return}
-  if(a==='genall'){genSchema();return}
-  if(a==='genone'){if(sel?.r)genSchema(sel.r);return}
+  if(a==='genall'){genSchema();fitView();return}
+  if(a==='genone'){if(sel?.r){const rid=sel.r;genSchema(rid);const rr=S.rooms.find(x=>x.id===rid);if(rr)fitRoom(rr)}return}
   if(a==='delroom'){if(sel?.r)delRoom(sel.r);draw();return}
   if(a==='rladd'){const r=sel?.r&&S.rooms.find(x=>x.id===sel.r);if(r){snap();normRoom(r);r.lights.push(1);draw()}return}
   if(a==='rldel'){const r=sel?.r&&S.rooms.find(x=>x.id===sel.r);if(r){snap();normRoom(r);r.lights.splice(+b.dataset.i,1);draw()}return}
