@@ -20,7 +20,7 @@
    PICTURE: il foglio a quadretti stesso, con scatole, tubi corrugati e il numero di fili in ogni tubo
    COLOUR and TYPE: bianco carta, inchiostro scuro, i colori veri dei fili (marrone, blu, giallo-verde, nero, grigio), arancio come accento; Archivo
    LAYOUT: titolo breve, strumenti, foglio; sotto (o a destra su schermo largo) la spiegazione tubo per tubo e scatola per scatola */
-:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1115);--paper:light-dark(#ffffff,#161b21);--grid:light-dark(#dce6f3,#232c37);--ink:light-dark(#14171c,#e7eaee);--mut:light-dark(#566170,#9ba5b1);--line:light-dark(#d3d9e1,#2c343e);--acc:#d9480f;--acc2:light-dark(#fff1e8,#3a2216);--tube:light-dark(#8b939c,#6c7680);--tube2:light-dark(#5d656e,#9aa3ad);--F:#8b5a2b;--N:#2563eb;--R:light-dark(#1b1b1b,#cfcfcf);--V:#9aa0a6;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3b1714);--infobg:light-dark(#eef4ff,#14233b)}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1115);--paper:light-dark(#ffffff,#161b21);--grid:light-dark(#dce6f3,#232c37);--ink:light-dark(#14171c,#e7eaee);--mut:light-dark(#566170,#9ba5b1);--line:light-dark(#d3d9e1,#2c343e);--acc:#d9480f;--acc2:light-dark(#fff1e8,#3a2216);--tube:light-dark(#8b939c,#6c7680);--tube2:light-dark(#5d656e,#9aa3ad);--F:#8b5a2b;--N:#2563eb;--R:light-dark(#1b1b1b,#cfcfcf);--V:#e53935;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fdecea,#3b1714);--infobg:light-dark(#eef4ff,#14233b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
@@ -154,6 +154,16 @@ body.locali .left{position:static}
 .w.pe{background:repeating-linear-gradient(90deg,#f0c400 0 6px,#2e9e44 6px 12px)}
 .sec{color:var(--mut);font-size:14px;white-space:nowrap}
 .bx p{margin:0 0 8px;font-size:15px}.bx p b{white-space:nowrap}
+.boxdia{margin:4px 0 12px}
+.boxdia-cap{text-align:center;color:var(--mut);font-size:12.5px;margin-top:2px}
+details.wd{border:1px solid var(--line);border-radius:10px;margin:0 0 6px;background:var(--paper);overflow:hidden}
+details.wd>summary{list-style:none;cursor:pointer;padding:9px 11px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+details.wd>summary::-webkit-details-marker{display:none}
+details.wd>summary .wdx{margin-left:auto;color:var(--acc);font-size:12px;font-weight:700;flex:none}
+details.wd[open]>summary{border-bottom:1px solid var(--line)}
+details.wd[open]>summary .wdx{display:none}
+.wdb{padding:9px 11px;font-size:14px;color:var(--ink)}
+.bx .wnote{margin:6px 0 8px;font-size:14px;color:var(--mut)}
 .bxh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.bxh span{color:var(--mut);font-size:14px}
 .rules{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
@@ -375,7 +385,7 @@ function calc(){
     ch.forEach((x,i)=>role[x.d.id]={r:rl(x,i),g:L,prev:i?ch[i-1].box:null,next:i<k-1?ch[i+1].box:null,k,i});
     add(tFl,ch[0].box,lab(ch[0],0));
     for(let i=0;i<k-1;i++){const m=new Map();add(m,ch[i].box,lab(ch[i],i));add(m,ch[i+1].box,lab(ch[i+1],i+1));
-      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','grigio',1.5,2,m,ch[i].box])}
+      extra.push(['V',`Navette ${L} (${nm(ch[i].box)}–${nm(ch[i+1].box)})`,'var(--V)','rosso',1.5,2,m,ch[i].box])}
     const m=new Map();add(m,last.box,lab(last,k-1));g.lamps.forEach(l=>add(m,l.id,'lampada '+l.name));
     extra.push(['R','Ritorno '+L,'var(--R)','nero',1.5,1,m,last.box]);
     if(k>=3)info.push(`La luce ${esc(L)} ha ${k} comandi: servono 2 deviatori (il primo e l'ultimo) e ${k-2} invertitor${k-2>1?'i':'e'} in mezzo.`)});
@@ -413,7 +423,7 @@ const chip=o=>`<span class="w${o.col==='pe'?' pe':''}"${o.col==='pe'?'':` style=
 const wlab=o=>`${chip(o)}<b>${esc(o.label)}</b> <span class="sec">${o.n>1?o.n+' fili ':''}${o.cname} ${fs(o.sec)} mm²</span>`;
 function wiresHTML(tid){const ws=R.tw[tid]||[];if(!ws.length)return'<p class="okmsg">Per ora in questo tubo non passa nessun filo.</p>';
   return`<ul class="wires">${ws.map(o=>`<li>${wlab(o)}</li>`).join('')}</ul>`}
-function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
+function boxItems(id){const n=N(id);if(!n)return[];const out=[];
   R.nets.forEach(o=>{const conns=[...o.edges].map(t=>S.tubes.find(x=>x.id===t)).filter(t=>t&&(t.a===id||t.b===id)).map(t=>nm(t.a===id?t.b:t.a));
     const u=o.uses.get(id)||[];if(!conns.length&&u.length<2)return;
     const two=o.n>1,fw=two?'i 2 fili':'il filo',to=conns.map(esc).join(', ');let t;
@@ -424,17 +434,41 @@ function boxHTML(id){const n=N(id);if(!n)return'';const out=[];
     else{const tot=conns.length+u.length;t=`unisci i fili dei tubi verso ${to} e porta un filo a ${u.map(esc).join(', ')}: morsetto a leva da ${tot} posti${n.t==='F'?', oppure entra‑esci sui morsetti doppi del frutto (se li ha)':''}.`;
       if(n.t==='F'&&conns.length>=3)t+=' È una giunzione grossa per una scatola frutti: meglio farla in derivazione.'}
     if(two&&n.t!=='Q')t+=' Sono 2 fili separati: non unirli mai tra loro.';
-    out.push(`<p>${wlab(o)}<br>${t}</p>`)});
+    out.push({head:wlab(o),body:t,wire:true})});
   if(n.t==='F')n.dev.forEach(d=>{let t;
     if(d.k!=='cmd')t=`<b>${DEV[d.k].n}</b>: morsetto L = fase marrone, N = neutro blu, morsetto centrale = terra giallo‑verde.`;
     else{const r=R.role[d.id];if(!r)t='<b>Comando luce</b>: scegli quale luce accende.';
       else if(r.r==='int')t=`<b>Interruttore</b> (accende ${esc(r.g)}): sul morsetto comune (L) la fase marrone, sull'altro il ritorno nero verso la luce.`;
-      else if(r.r==='devA')t=`<b>Deviatore 1 di ${r.k}</b> (${esc(r.g)}): sul comune (L o C) la fase marrone; sui morsetti 1 e 2 le due navette grigie verso ${esc(nm(r.next))}.`;
+      else if(r.r==='devA')t=`<b>Deviatore 1 di ${r.k}</b> (${esc(r.g)}): sul comune (L o C) la fase marrone; sui morsetti 1 e 2 le due navette rosse verso ${esc(nm(r.next))}.`;
       else if(r.r==='inv')t=`<b>Invertitore</b> (${esc(r.g)}): una coppia di morsetti per le navette da ${esc(nm(r.prev))}, l'altra per quelle verso ${esc(nm(r.next))}. Segui lo schema stampato sul retro.`;
       else t=`<b>Deviatore ${r.k===2?'2 di 2':'finale'}</b> (${esc(r.g)}): sui morsetti 1 e 2 le navette da ${esc(nm(r.prev))} (non importa quale va dove); sul comune il ritorno nero verso la luce.`}
-    out.push(`<p>${t}</p>`)});
-  if(n.t==='L')out.push('<p><b>Lampada</b>: fase = ritorno nero, neutro = blu, terra = giallo‑verde (obbligatoria se la lampada ha parti in metallo).</p>');
-  return out.join('')||'<p class="okmsg">Qui per ora non arriva nessun filo.</p>'}
+    out.push({body:t})});
+  if(n.t==='L')out.push({body:'<b>Lampada</b>: fase = ritorno nero, neutro = blu, terra = giallo‑verde (obbligatoria se la lampada ha parti in metallo).'});
+  return out}
+function boxHTML(id){const it=boxItems(id);return it.length?it.map(x=>`<p>${x.head?x.head+'<br>':''}${x.body}</p>`).join(''):'<p class="okmsg">Qui per ora non arriva nessun filo.</p>'}
+function boxWires(id){const it=boxItems(id);if(!it.length)return'<p class="okmsg">Qui per ora non arriva nessun filo.</p>';
+  return it.map(x=>x.wire?`<details class="wd"><summary>${x.head}<span class="wdx">tocca</span></summary><div class="wdb">${x.body}</div></details>`:`<p class="wnote">${x.body}</p>`).join('')}
+function devWires(d){if(d.k!=='cmd')return[['Fase','#8b5a2b'],['Neutro','#2563eb'],['Terra','pe']];const r=R.role[d.id];if(!r)return[['?','#bbb']];
+  if(r.r==='int')return[['Fase','#8b5a2b'],['Ritorno','#1b1b1b']];
+  if(r.r==='inv')return[['Navetta','#e53935'],['Navetta','#e53935'],['Navetta','#e53935'],['Navetta','#e53935']];
+  return[r.r==='devA'?['Fase','#8b5a2b']:['Ritorno','#1b1b1b'],['Navetta','#e53935'],['Navetta','#e53935']]}
+function boxDiagram(id){const n=N(id);if(!n||n.t!=='F')return'';
+  const slots=n.mod,MW=52,MH=54,GAP=10,PAD=14,WL=42,LH=16;
+  const boxW=PAD*2+slots*MW+(slots-1)*GAP,boxH=PAD*2+MH,H=boxH+WL+LH+6;
+  let g=`<rect x="2" y="2" width="${boxW-4}" height="${boxH-4}" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+  for(let i=0;i<slots;i++){const mx=PAD+i*(MW+GAP),my=PAD,d=n.dev[i];
+    const sym=d?(d.k==='cmd'?(R.role[d.id]?RS[R.role[d.id].r]:'I'):DEV[d.k].s):'';
+    const fill=d?(d.k==='cmd'?'#ffecdf':'#eef2ff'):'var(--bg)',stroke=d?(d.k==='cmd'?'#d9843f':'#99a'):'var(--line)';
+    g+=`<rect x="${mx}" y="${my}" width="${MW}" height="${MH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><text x="${mx+MW/2}" y="${my+MH/2+5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${esc(sym)}</text>`;
+    if(d){const ws=devWires(d),k=ws.length,x0=mx+9,x1=mx+MW-9,y0=my+MH,y1=my+MH+WL;
+      ws.forEach((w,j)=>{const wx=k===1?mx+MW/2:x0+(x1-x0)*j/(k-1);
+        if(w[1]==='pe')g+=`<line x1="${wx}" y1="${y0}" x2="${wx}" y2="${y1}" stroke="#43a047" stroke-width="3.5"/><line x1="${wx}" y1="${y0}" x2="${wx}" y2="${y1}" stroke="#ffd600" stroke-width="3.5" stroke-dasharray="4 4"/>`;
+        else g+=`<line x1="${wx}" y1="${y0}" x2="${wx}" y2="${y1}" stroke="${w[1]}" stroke-width="3.5"/>`;
+        g+=`<circle cx="${wx}" cy="${y1}" r="3.2" fill="${w[1]==='pe'?'#43a047':w[1]}"/>`;});
+      const lab=d.k==='cmd'?(R.role[d.id]?RN[R.role[d.id].r]:'comando'):DEV[d.k].n;
+      g+=`<text x="${mx+MW/2}" y="${my+MH+WL+12}" text-anchor="middle" font-size="9.5" fill="var(--mut)">${esc(lab)}</text>`;}
+  }
+  return `<div class="boxdia"><svg viewBox="0 0 ${boxW} ${H}" width="100%" style="max-width:${boxW}px;height:auto;display:block;margin:0 auto 2px">${g}</svg><div class="boxdia-cap">Rappresentazione della scatola · i fili qui sotto si aprono al tocco</div></div>`}
 
 /* ---------- disegno ---------- */
 function draw(noPanel,light){if(!light||!R)R=calc();let h=`<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--grid)" stroke-width="1.5"/></pattern></defs><rect width="${WORLD.w}" height="${WORLD.h}" fill="url(#g)"/>`;
@@ -483,7 +517,7 @@ function report(){const r=R;let h='';const li=(a,c)=>a.map(x=>`<li class="${c}">
   h+=`<div class="card"><h2 style="margin-top:0">🛒 Lista della spesa</h2>${slrows?`<table><tbody>${slrows}</tbody></table><button class="btn" data-copylist style="width:100%;justify-content:center;margin-top:10px">📋 Copia la lista</button><p class="small">Quantità in base allo schema. Tubo e filo stimati in linea d'aria (+15% e scorta): al banco prendi un 10–20% in più. Mancano morsetti, nastro e anellini.</p>`:'<p class="okmsg">Aggiungi scatole, prese e tubi per avere la lista.</p>'}</div>`;
   h+=`<div class="card"><h2 style="margin-top:0">Regole da non saltare</h2><ul class="rules">
 <li><b>Corrente staccata</b>: abbassa il generale e verifica con un tester che non ci sia tensione prima di toccare qualsiasi filo.</li>
-<li><b>Colori</b>: il blu solo per il neutro, il giallo‑verde solo per la terra. Fase marrone (o nero/grigio). Ritorni neri e navette grigie qui sono una scelta di comodo: tieni la stessa in tutta la casa e segna i fili con nastro o anellini numerati quando in un tubo ce n'è più di uno uguale.</li>
+<li><b>Colori</b>: il blu solo per il neutro, il giallo‑verde solo per la terra. Fase marrone (o nero/grigio). Ritorni neri e navette rosse qui sono una scelta di comodo: tieni la stessa in tutta la casa e segna i fili con nastro o anellini numerati quando in un tubo ce n'è più di uno uguale.</li>
 <li><b>Sezioni</b>: luci 1,5 mm², prese 2,5 mm². Forno, piano a induzione, lavatrice, condizionatore vanno su linee dedicate, spesso più grosse: lì serve chi progetta l'impianto.</li>
 <li><b>Giunzioni solo nelle scatole</b>, mai dentro il tubo, con morsetti a leva o a vite. Lascia 15–20 cm di filo in ogni scatola.</li>
 <li><b>Cavi</b>: in tubo sottotraccia si usano unipolari tipo FS17 450/750 V.</li>
@@ -518,11 +552,11 @@ function panel(){const p=$('#sheet');if(!sel||!wantPanel){p.hidden=true;return}l
       h+=`<label>Tipo di scatola <select data-act="mod">${[3,4,6].map(m=>`<option value="${m}"${m==n.mod?' selected':''}>50${m} · ${m} moduli</option>`).join('')}</select></label>
       <div class="mods">Moduli usati: <b class="${used>n.mod?'bad':''}">${used} di ${n.mod}</b></div>
       <ul class="devs">${n.dev.map(devRow).join('')}</ul>
-      <div class="addrow">${Object.keys(DEV).map(k=>`<button data-act="adddev" data-k="${k}">+ ${DEV[k].n}</button>`).join('')}</div>
+      <div class="addrow">${Object.keys(DEV).filter(k=>k!=='p10').map(k=>`<button data-act="adddev" data-k="${k}">+ ${DEV[k].n}</button>`).join('')}</div>
       <p class="small">Metti “Comando luce” e scegli la luce: se la stessa luce ha più comandi, decido io dove vanno deviatori e invertitori.</p>`}
     if(n.t==='L'){const o=S.nodes.filter(x=>x.t==='L'&&x.id!==n.id);
       h+=`<label>Si accende insieme a <select data-act="with"><option value="">nessuna, ha i suoi comandi</option>${o.map(x=>`<option value="${x.id}"${n.with===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`}
-    h+=`<h4>Cosa fare qui dentro</h4><div class="bx">${boxHTML(n.id)}</div>${n.t!=='Q'?`<button class="btn" style="width:100%;margin-top:10px;justify-content:center" data-act="dupnode">⧉ Duplica (copia con le stesse prese/comandi)</button>`:''}<button class="del" data-act="delnode">Elimina ${esc(n.name)}</button>`}
+    h+=`${n.t==='F'?boxDiagram(n.id):''}<h4>Cosa fare qui dentro</h4><div class="bx">${n.t==='F'?boxWires(n.id):boxHTML(n.id)}</div>${n.t!=='Q'?`<button class="btn" style="width:100%;margin-top:10px;justify-content:center" data-act="dupnode">⧉ Duplica (copia con le stesse prese/comandi)</button>`:''}<button class="del" data-act="delnode">Elimina ${esc(n.name)}</button>`}
   p.innerHTML=h;p.hidden=false}
 function devRow(d){let x=`<li><span class="dn">${DEV[d.k].n}</span>`;
   if(d.k==='cmd'){const ls=S.nodes.filter(n=>n.t==='L');x+=`<select data-act="light" data-d="${d.id}" aria-label="Luce comandata"><option value="">scegli la luce…</option>${ls.map(l=>`<option value="${l.id}"${d.l===l.id?' selected':''}>accende ${esc(l.name)}</option>`).join('')}</select>`;
