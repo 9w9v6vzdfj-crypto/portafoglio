@@ -1,32 +1,25 @@
-# Schema Fili Impianto
+# Progetto elettrico
 
-PWA statica (una pagina, nessuna dipendenza, funziona offline) per disegnare scatole e tubi corrugati di un impianto elettrico e capire **quali fili infilare e come collegarli**.
-
-> Questo repository ospitava in precedenza un tracciatore spese; l'app è stata sostituita mantenendo lo stesso link.
+PWA statica in italiano (una pagina, nessuna dipendenza, funziona offline) per progettare l'impianto elettrico di una casa: pianta con le misure, scatole, tubi, fili e collegamenti.
 
 ## File
 
-- `index.html` — l'app completa (HTML + CSS + JS in un unico file)
-- `manifest.webmanifest` — manifest PWA (percorsi relativi `./`)
-- `sw.js` — service worker (cache `schema-fili-v1`) per l'uso offline
-- `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` — icone
-- `.nojekyll` — serve i file così come sono su GitHub Pages
+- `index.html`: l'app completa (HTML, CSS e JavaScript)
+- `manifest.webmanifest`, `icon-*.png`: installazione sul telefono
+- `sw.js`: uso senza internet
+- `.nojekyll`: serve i file così come sono su GitHub Pages
 
-## Funzioni principali
+## Come funziona
 
-- Disegno di quadro, scatole, punti luce e tubi corrugati su un foglio a quadretti.
-- Per ogni tubo i fili da infilare, per ogni scatola i collegamenti; stima del materiale.
-- **Zoom e spostamento** del foglio (pinch, rotellina, pulsanti): spazio per tutta la casa.
-- **🏠 Stanze**: definisci i locali (da lista o disegnandoli) con livello CEI 64‑8 e carichi
-  dedicati, ottieni la **predisposizione per stanza** e la **generazione automatica** dello
-  schema (scatole e tubi) da rifinire a mano.
+1. **Pianta**: stanze, muri e porte con le misure in metri.
+2. **Impianto**: scatole, derivazioni, luci e tubi, a mano o proposti stanza per stanza. I fili si calcolano da soli (deviatori e invertitori compresi).
+3. **Controlli**: gli errori, dove sono e un tasto per correggerli.
+4. **Consegna**: tavola PDF in scala (A4 o A3), materiali, schema del quadro, modalità cantiere.
 
-## Uso
+## Dati
 
-Apri `index.html` in un browser, oppure visita il sito pubblicato. I dati sono salvati
-localmente nel browser (`localStorage`, chiave `impianto-fili-v1`): nessun server.
+Restano nel browser (`localStorage`, chiave `impianto-fili-archivio`), nessun server. Un progetto si passa a un altro dispositivo con "Invia il progetto".
 
 ## Aggiornamenti
 
-Ad ogni modifica di `index.html`, incrementa la versione nel service worker
-(`schema-fili-v1` → `v2` …) così i dispositivi scaricano la nuova versione.
+A ogni modifica di `index.html` aumenta il numero di `CACHE` in `sw.js`.
